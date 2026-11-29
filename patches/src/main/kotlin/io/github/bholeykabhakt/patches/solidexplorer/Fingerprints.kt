@@ -23,6 +23,17 @@ internal object ProductIsPurchasedFingerprint : Fingerprint(
 )
 
 /**
+ * `FeatureGate.Companion.isApplicable()`, which returns `LicensingManager.isInitialized()`. Named because
+ * its sibling `isApplicableToLegacyPremium()` has the same `()Z` shape.
+ */
+internal object FeatureGateIsApplicableFingerprint : Fingerprint(
+    definingClass = "Lpl/solidexplorer/licensing/FeatureGate\$Companion;",
+    name = "isApplicable",
+    returnType = "Z",
+    parameters = emptyList(),
+)
+
+/**
  * `SEApp.setAnalyticsEnabled(boolean)` — runtime switch for Firebase Analytics + Crashlytics
  * collection. Anchored on its `analyticsEnabled` field write (vs the sibling `(Z)V` setters).
  */

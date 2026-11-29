@@ -10,8 +10,9 @@ import io.github.bholeykabhakt.patches.utils.returnEarly
 private const val LICENSE_STATE = "Lpl/solidexplorer/licensing/LicenseState;"
 
 /**
- * Forces `LicenseState` to `PREMIUM_PRO` at its only write site (every license gate reads it back)
- * and marks the à-la-carte IAP products (color schemes / icon sets) owned.
+ * Forces `LicenseState` to `PREMIUM_PRO` at its only write site (every license gate reads it back),
+ * marks the à-la-carte IAP products (color schemes / icon sets) owned, and turns on the features that
+ * wait for the licensing manager to start.
  */
 @Suppress("unused")
 val unlockProPatch = patch(
@@ -31,5 +32,9 @@ val unlockProPatch = patch(
 
         // À-la-carte color schemes / icon sets: mark every IAP product owned.
         ProductIsPurchasedFingerprint.logMatch.method.returnEarly(true)
+
+        // A pre-resolved state means LicensingManager never starts, so isApplicable() would stay false
+        // and hide the icon packs, storage-analyzer tools and cloud backup.
+        FeatureGateIsApplicableFingerprint.logMatch.method.returnEarly(true)
     }
 }

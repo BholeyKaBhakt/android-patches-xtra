@@ -1,3 +1,9 @@
+## [2.16.5-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.16.4...v2.16.5-dev.1) (2026-11-29)
+
+### Bug Fixes
+
+* **solid-explorer:** unlock the Pro icon packs and other features ([717c0ea](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/717c0ea3ac34fa5a9f0abd446f70712ea5bce68d))
+
 ## [2.16.4](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.16.3...v2.16.4) (2026-11-28)
 
 ### Updated App Support
