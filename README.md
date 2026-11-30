@@ -11,7 +11,7 @@ Life's busy and new app requests will probably be rejected since I don't find en
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v2.16.5](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.16.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**35 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v2.17.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.17.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **21 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 <details>
 <summary>Supported apps</summary>
@@ -35,6 +35,7 @@ Life's busy and new app requests will probably be rejected since I don't find en
 - [Stellarium](PATCHES.md#stellarium-comnoctuasoftwarestellarium_free) <kbd>1.16.10</kbd> <kbd>1.16.9</kbd> <kbd>1.16.8</kbd>
 - [UFO VPN](PATCHES.md#ufo-vpn-comufovpnconnectvelnet) <kbd>2.5.8</kbd> <kbd>2.5.5</kbd>
 - [vpnify](PATCHES.md#vpnify-comvpnfreehotspotsecurevpnify) <kbd>2.2.9</kbd>
+- [Xodo](PATCHES.md#xodo-comxodopdfreader) <kbd>11.3.2</kbd>
 - [Zangi](PATCHES.md#zangi-combeintzangi) <kbd>7.0.0</kbd> <kbd>6.6.6</kbd> <kbd>6.6.4</kbd>
 - [Universal](PATCHES.md#universal)
 
