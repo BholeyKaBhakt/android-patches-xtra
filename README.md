@@ -1,9 +1,11 @@
 # 👋🧩 Android Patches Xtra
 
-Collection of patches for the apps I find useful.
+Collection of patches for the select few apps I or others find useful.
+
+Life's busy and new app requests will probably be rejected since I don't find enough motivation to do it.
 
 <a href="https://morphe.software/add-source?github=BholeyKaBhakt/android-patches-xtra">
-  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="32">
 </a>
 
 ## 🩹 Patches list
