@@ -1,3 +1,9 @@
+## [2.17.0](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.16.5...v2.17.0) (2026-11-30)
+
+### New Features
+
+* **xodo:** unlock Pro and disable telemetry ([ee61f69](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/ee61f6985326953d3793b0bc0946c16796339238))
+
 ## [2.17.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.16.5...v2.17.0-dev.1) (2026-11-30)
 
 ### New Features

@@ -11,7 +11,7 @@ Life's busy and new app requests will probably be rejected since I don't find en
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v2.17.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.17.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **21 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v2.17.0](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.17.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**36 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 <details>
 <summary>Supported apps</summary>
@@ -20,11 +20,10 @@ Life's busy and new app requests will probably be rejected since I don't find en
 - [Automate](PATCHES.md#automate-comllamalabautomate) <kbd>1.54.0-play</kbd> <kbd>1.51.1</kbd>
 - [Autosync](PATCHES.md#autosync-comttxappsautosync) <kbd>7.8.3</kbd>
 - [Backdrops](PATCHES.md#backdrops-combackdropswallpapers) <kbd>6.6</kbd>
-- [BlockerX](PATCHES.md#blockerx-iofunswitchblocker) <kbd>5.0.67</kbd>
 - [Cosmic Watch](PATCHES.md#cosmic-watch-comcosmic_watchcosmicwatch) <kbd>3.0.1</kbd>
 - [EveryCircuit](PATCHES.md#everycircuit-comeverycircuitfree) <kbd>2.31</kbd>
 - [Inshorts](PATCHES.md#inshorts-comnisapp) <kbd>6.13.04</kbd> <kbd>6.12.18</kbd> <kbd>6.12.15</kbd>
-- [MT Manager](PATCHES.md#mt-manager-binmtplus) <kbd>2.26.11</kbd>
+- [MT Manager](PATCHES.md#mt-manager-binmtplus) <kbd>experimental 2.26.11</kbd>
 - [PROTO - circuit simulator](PATCHES.md#proto---circuit-simulator-comprotocircuitsimulator) <kbd>1.54.0</kbd> <kbd>1.53.0</kbd>
 - [Simurelay](PATCHES.md#simurelay-commordiastudiosimurelayfree) <kbd>3.0.6</kbd>
 - [Sky Tonight](PATCHES.md#sky-tonight-comvitotechnologyskytonightmapstarwalk) <kbd>2.6.0</kbd> <kbd>2.5.3</kbd>
