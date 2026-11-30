@@ -4,7 +4,8 @@ Generates the patches section of README.md from patches-list.json
 and injects it between <!-- PATCHES_START --> / <!-- PATCHES_END --> markers.
 
 The README section is a minimal list with one line per app: its name, linking to
-its section in PATCHES.md, and its supported versions. The full per-patch details
+its section in PATCHES.md, and its supported versions. The list is collapsed unless
+the marker says <!-- PATCHES_START EXPANDED -->. The full per-patch details
 are written to PATCHES.md, where each app gets its own `## App (package)` heading
 so anchors are unique and deep links work.
 
@@ -155,13 +156,16 @@ def readme_entry(app_name, package_name, labels):
     return f"- {link} {versions}".rstrip()
 
 
-def build_readme_section():
-    """Build the minimal app list for the README."""
+def build_readme_section(expanded=False):
+    """Build the minimal app list for the README, collapsed in a <details> unless expanded."""
     lines = [
         f"> **[v{ver}](https://github.com/{owner}/{repo}/releases/tag/v{ver})**"
         f"&nbsp;&nbsp;&middot;&nbsp;&nbsp;`{branch}`&nbsp;&nbsp;&middot;&nbsp;&nbsp;"
         f"**{total} patches** across **{len(sorted_packages)} apps**"
         f"&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)",
+        "",
+        "<details open>" if expanded else "<details>",
+        "<summary>Supported apps</summary>",
         "",
     ]
 
@@ -171,6 +175,7 @@ def build_readme_section():
     if universal:
         lines.append(readme_entry("Universal", "", []))
 
+    lines += ["", "</details>"]
     return "\n".join(lines)
 
 
@@ -236,7 +241,7 @@ if not marker_match or END_MARKER not in readme:
 
 actual_start = marker_match.group(0)
 
-generated = build_readme_section()
+generated = build_readme_section(expanded="EXPANDED" in actual_start)
 # A function replacement inserts the section as is: a string replacement would turn
 # backslashes in it, such as markdown escapes, into regex escapes.
 new_readme = re.sub(
