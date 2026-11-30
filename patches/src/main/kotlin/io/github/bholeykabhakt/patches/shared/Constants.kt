@@ -160,15 +160,6 @@ object Constants {
         ),
     )
 
-    val COMPATIBILITY_BLOCKERX = Compatibility(
-        name = "BlockerX",
-        packageName = "io.funswitch.blocker",
-        targets = listOf(
-            AppTarget(version = null, isExperimental = true),
-            AppTarget(version = "5.0.67"),
-        ),
-    )
-
     val COMPATIBILITY_ZANGI = Compatibility(
         name = "Zangi",
         packageName = "com.beint.zangi",
