@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.16.5** (`main`) · **35 patches** across **20 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.17.0-dev.1** (`dev`) · **37 patches** across **21 apps** · back to [README](README.md)
 
 ---
 
@@ -201,6 +201,17 @@
 | Patch | Details |
 |---|---|
 | **Unlock Premium** |  |
+
+---
+
+## Xodo (com.xodo.pdf.reader)
+
+**Supported versions:** `11.3.2`
+
+| Patch | Details |
+|---|---|
+| **Disable Telemetry** |  |
+| **Unlock Pro** |  |
 
 ---
 

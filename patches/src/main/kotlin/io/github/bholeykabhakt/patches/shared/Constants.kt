@@ -54,7 +54,7 @@ object Constants {
         name = "MT Manager",
         packageName = "bin.mt.plus",
         targets = listOf(
-            AppTarget(version = "2.26.11", minSdk = 28, versionCode = 26110366),
+            AppTarget(version = "2.26.11", minSdk = 28, versionCode = 26110366, isExperimental = true),
         ),
     )
 
@@ -160,15 +160,6 @@ object Constants {
         ),
     )
 
-    val COMPATIBILITY_BLOCKERX = Compatibility(
-        name = "BlockerX",
-        packageName = "io.funswitch.blocker",
-        targets = listOf(
-            AppTarget(version = null, isExperimental = true),
-            AppTarget(version = "5.0.67"),
-        ),
-    )
-
     val COMPATIBILITY_ZANGI = Compatibility(
         name = "Zangi",
         packageName = "com.beint.zangi",
@@ -194,6 +185,15 @@ object Constants {
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
             AppTarget(version = "3.0.6"),
+        ),
+    )
+
+    val COMPATIBILITY_XODO = Compatibility(
+        name = "Xodo",
+        packageName = "com.xodo.pdf.reader",
+        targets = listOf(
+            AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "11.3.2"),
         ),
     )
 }

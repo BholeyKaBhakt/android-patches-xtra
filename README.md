@@ -1,15 +1,20 @@
 # 👋🧩 Android Patches Xtra
 
-Collection of patches for the apps I find useful.
+Collection of patches for the select few apps I or others find useful.
+
+Life's busy and new app requests will probably be rejected since I don't find enough motivation to do it.
 
 <a href="https://morphe.software/add-source?github=BholeyKaBhakt/android-patches-xtra">
-  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="32">
 </a>
 
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v2.16.5](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.16.5)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**35 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v2.17.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.17.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **21 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+<details>
+<summary>Supported apps</summary>
 
 - [ATM Fee Saver](PATCHES.md#atm-fee-saver-comatmfee) <kbd>3.8</kbd> <kbd>3.7.9</kbd>
 - [Automate](PATCHES.md#automate-comllamalabautomate) <kbd>1.54.0-play</kbd> <kbd>1.51.1</kbd>
@@ -30,8 +35,11 @@ Collection of patches for the apps I find useful.
 - [Stellarium](PATCHES.md#stellarium-comnoctuasoftwarestellarium_free) <kbd>1.16.10</kbd> <kbd>1.16.9</kbd> <kbd>1.16.8</kbd>
 - [UFO VPN](PATCHES.md#ufo-vpn-comufovpnconnectvelnet) <kbd>2.5.8</kbd> <kbd>2.5.5</kbd>
 - [vpnify](PATCHES.md#vpnify-comvpnfreehotspotsecurevpnify) <kbd>2.2.9</kbd>
+- [Xodo](PATCHES.md#xodo-comxodopdfreader) <kbd>11.3.2</kbd>
 - [Zangi](PATCHES.md#zangi-combeintzangi) <kbd>7.0.0</kbd> <kbd>6.6.6</kbd> <kbd>6.6.4</kbd>
 - [Universal](PATCHES.md#universal)
+
+</details>
 <!-- PATCHES_END -->
 
 ## 📜 Licence
