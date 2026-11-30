@@ -196,4 +196,13 @@ object Constants {
             AppTarget(version = "3.0.6"),
         ),
     )
+
+    val COMPATIBILITY_XODO = Compatibility(
+        name = "Xodo",
+        packageName = "com.xodo.pdf.reader",
+        targets = listOf(
+            AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "11.3.2"),
+        ),
+    )
 }
