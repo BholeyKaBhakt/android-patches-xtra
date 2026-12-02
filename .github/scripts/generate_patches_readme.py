@@ -58,7 +58,7 @@ for patch in data["patches"]:
             by_pkg[package_name] = {
                 "name": app_name,
                 "patches": {},
-                "targets": pkg_entry.get("targets", []),
+                "targets": pkg_entry.get("targets") or [],
             }
 
         # Deduplicate patches that appear across multiple packages.
