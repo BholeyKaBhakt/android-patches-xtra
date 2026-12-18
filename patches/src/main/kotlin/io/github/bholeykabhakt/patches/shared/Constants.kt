@@ -36,7 +36,7 @@ object Constants {
         name = "Autosync",
         packageName = "com.ttxapps.autosync",
         targets = listOf(
-            AppTarget(version = "7.8.3"),
+            AppTarget(version = "8.0.12"),
         ),
     )
 
