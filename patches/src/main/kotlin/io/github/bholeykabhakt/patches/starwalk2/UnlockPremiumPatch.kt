@@ -48,6 +48,12 @@ private fun itemBought(offset: Int) = BinaryPatch(
 )
 
 internal val STAR_WALK_2_PREMIUM_PATCHES = mapOf(
+    "2.23.0" to listOf(
+        invalidLicense(0x4216AD0),
+        hasFullAccess(0x431C4B8),
+        showInstallNotBuy(0x25CDDB0),
+        itemBought(0x25D6FE8),
+    ),
     "2.22.0" to listOf(
         invalidLicense(0x4022704),
         hasFullAccess(0x4102EF0),
