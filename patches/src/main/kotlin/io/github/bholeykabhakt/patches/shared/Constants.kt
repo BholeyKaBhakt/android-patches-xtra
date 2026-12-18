@@ -125,6 +125,7 @@ object Constants {
         packageName = "com.noctuasoftware.stellarium_free",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "1.17.0"),
             AppTarget(version = "1.16.10"),
             AppTarget(version = "1.16.9"),
             AppTarget(version = "1.16.8"),
