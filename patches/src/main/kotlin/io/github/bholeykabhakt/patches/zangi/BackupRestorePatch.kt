@@ -1,7 +1,7 @@
 package io.github.bholeykabhakt.patches.zangi
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
@@ -38,7 +38,7 @@ val backupRestorePatch = patch(
         // The restart trampoline process must not run Zangi's init (it would open the DBs mid-swap).
         val appOnCreate = ApplicationOnCreateFingerprint.logMatch.method
         appOnCreate.requireFreeRegisters(1)
-        appOnCreate.addInstructionsWithLabels(
+        appOnCreate.addInstructions(
             0,
             """
                 invoke-static { }, $HOOKS->isRestartProcess()Z
@@ -67,7 +67,7 @@ val backupRestorePatch = patch(
 
         val transfer = OpenTransferDialogFingerprint.logMatch.method
         transfer.requireFreeRegisters(1)
-        transfer.addInstructionsWithLabels(
+        transfer.addInstructions(
             0,
             """
                 const-string v0, "${transfer.name}"

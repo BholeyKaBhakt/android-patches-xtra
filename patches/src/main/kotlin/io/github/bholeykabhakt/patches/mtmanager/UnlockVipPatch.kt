@@ -1,7 +1,6 @@
 package io.github.bholeykabhakt.patches.mtmanager
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.deleteResource
@@ -92,7 +91,7 @@ val unlockVipPatch = patch(
             mutableClassDefBy(SUBTITLE).methods.firstOrNull {
                 it.name == SUBTITLE_RES && it.returnType == "Ljava/lang/String;" && it.parameterTypes.isEmpty()
             } ?: throw PatchException("Account subtitle text getter not found")
-        ).apply { requireFreeRegisters(1) }.addInstructionsWithLabels(
+        ).apply { requireFreeRegisters(1) }.addInstructions(
             0,
             """
                 iget v0, p0, $SUBTITLE->$SUBTITLE_RES:I
