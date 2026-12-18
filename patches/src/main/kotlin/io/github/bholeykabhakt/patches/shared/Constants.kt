@@ -148,7 +148,7 @@ object Constants {
         name = "Backdrops",
         packageName = "com.backdrops.wallpapers",
         targets = listOf(
-            AppTarget(version = "6.6"),
+            AppTarget(version = "6.6.2"),
         ),
     )
 
