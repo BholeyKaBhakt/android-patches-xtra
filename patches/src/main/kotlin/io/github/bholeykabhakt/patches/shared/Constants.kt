@@ -186,7 +186,7 @@ object Constants {
         packageName = "com.mordiastudio.simurelayfree",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
-            AppTarget(version = "3.0.6"),
+            AppTarget(version = "4.0.2"),
         ),
     )
 
