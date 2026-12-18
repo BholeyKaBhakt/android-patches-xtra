@@ -12,7 +12,7 @@ val unlockPremiumPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_AUTOSYNC)
 
-    dependsOn(dePairIpVmPatch, forceIntegrityStatePatch)
+    dependsOn(dePairIpVmPatch, dePairIpNativePatch, forceIntegrityStatePatch)
 
     execute {
         IsAccountTypePurchasedFingerprint.logMatch.method.returnEarly(true)
