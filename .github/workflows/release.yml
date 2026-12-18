@@ -35,8 +35,6 @@ jobs:
           cache-read-only: false
 
       - name: Build
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :patches:buildAndroid generatePatchesList clean
 
       - name: Setup Node.js
