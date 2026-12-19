@@ -1,7 +1,6 @@
 package io.github.bholeykabhakt.patches.inshorts
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -46,7 +45,7 @@ val noLoginPatch = patch(
         requireMethod(ONBOARDING_CARD, "getCardName", emptyList(), "Ljava/lang/String;", isStatic = false)
         val card = mutableClassDefBy(ONBOARDING_CARD)
 
-        h.addInstructionsWithLabels(
+        h.addInstructions(
             0,
             """
                 const-string v0, "LOGIN"

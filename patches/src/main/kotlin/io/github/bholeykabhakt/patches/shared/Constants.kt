@@ -17,8 +17,8 @@ object Constants {
         packageName = "org.zwanoo.android.speedtest",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "7.1.6"),
             AppTarget(version = "7.1.4"),
-            AppTarget(version = "7.0.4"),
         ),
     )
 
@@ -36,7 +36,7 @@ object Constants {
         name = "Autosync",
         packageName = "com.ttxapps.autosync",
         targets = listOf(
-            AppTarget(version = "7.8.3"),
+            AppTarget(version = "8.0.12"),
         ),
     )
 
@@ -45,6 +45,7 @@ object Constants {
         packageName = "com.proto.circuitsimulator",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "1.55.0"),
             AppTarget(version = "1.54.0"),
             AppTarget(version = "1.53.0"),
         ),
@@ -71,6 +72,7 @@ object Constants {
         name = "Star Walk 2",
         packageName = "com.vitotechnology.StarWalk2Free",
         targets = listOf(
+            AppTarget(version = "2.23.0"),
             AppTarget(version = "2.22.0"),
         ),
     )
@@ -125,6 +127,7 @@ object Constants {
         packageName = "com.noctuasoftware.stellarium_free",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "1.17.0"),
             AppTarget(version = "1.16.10"),
             AppTarget(version = "1.16.9"),
             AppTarget(version = "1.16.8"),
@@ -145,7 +148,7 @@ object Constants {
         name = "Backdrops",
         packageName = "com.backdrops.wallpapers",
         targets = listOf(
-            AppTarget(version = "6.6"),
+            AppTarget(version = "6.6.2"),
         ),
     )
 
@@ -154,9 +157,9 @@ object Constants {
         packageName = "pl.solidexplorer2",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "3.6.7"),
             AppTarget(version = "3.6.6"),
             AppTarget(version = "3.6.5"),
-            AppTarget(version = "3.6.4"),
         ),
     )
 
@@ -164,9 +167,10 @@ object Constants {
         name = "Zangi",
         packageName = "com.beint.zangi",
         targets = listOf(
+            AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "7.0.4"),
             AppTarget(version = "7.0.0"),
             AppTarget(version = "6.6.6"),
-            AppTarget(version = "6.6.4"),
         ),
     )
 
@@ -184,7 +188,7 @@ object Constants {
         packageName = "com.mordiastudio.simurelayfree",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
-            AppTarget(version = "3.0.6"),
+            AppTarget(version = "4.0.2"),
         ),
     )
 
@@ -193,6 +197,7 @@ object Constants {
         packageName = "com.xodo.pdf.reader",
         targets = listOf(
             AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "11.5.0"),
             AppTarget(version = "11.3.2"),
         ),
     )

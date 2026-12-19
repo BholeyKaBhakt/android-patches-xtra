@@ -16,11 +16,15 @@ import kotlin.test.assertNotNull
 class StellariumSymbolSitesTest {
     private val lib = "lib/arm64-v8a/libstellarium-mobile-plus_arm64-v8a.so"
 
-    /** QVariant(bool)@plt → (getHasFeaturePLUS, hasValidLicense, getAppVariant cbz), found by hand. */
+    /**
+     * QVariant(bool)@plt → (getHasFeaturePLUS, hasValidLicense, getAppVariant cbz[, license.c recompute cbz]),
+     * found by hand.
+     */
     private val known = mapOf(
         0x8B5DE0 to listOf(0x73954C, 0x741D84, 0x741198), // 1.16.8
         0x8B6BC0 to listOf(0x739938, 0x742164, 0x741578), // 1.16.9
         0x8B69F0 to listOf(0x739748, 0x741F74, 0x741388), // 1.16.10
+        0x9F5190 to listOf(0x8156E0, 0x815698, 0x8148A0, 0x5FEB90), // 1.17.0 (StelAPI → SweEngine, license.c)
     )
 
     private fun inputs(): List<File> =
@@ -31,7 +35,9 @@ class StellariumSymbolSitesTest {
 
     private fun library(file: File): ByteArray? = ZipFile(file).use { zip ->
         zip.getEntry(lib)?.let { return zip.getInputStream(it).readBytes() }
-        val split = zip.getEntry("split_config.arm64_v8a.apk") ?: return null
+        // Play / SAI name the split split_config.*, ApkSrot config.*.
+        val split = listOf("split_config.arm64_v8a.apk", "config.arm64_v8a.apk").firstNotNullOfOrNull(zip::getEntry)
+            ?: return null
         val tmp = File.createTempFile("split", ".apk").apply { deleteOnExit() }
         zip.getInputStream(split).use { input -> tmp.outputStream().use { input.copyTo(it) } }
         ZipFile(tmp).use { apk -> apk.getEntry(lib)?.let { apk.getInputStream(it).readBytes() } }

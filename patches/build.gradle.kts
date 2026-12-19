@@ -24,13 +24,14 @@ patches {
     }
 }
 
-// Separate configuration so gson is available at runtime for the
-// generatePatchesList task but never bundled into the APK.
+// Separate configuration so gson and kotlin-reflect (option types) are available at runtime
+// for the generatePatchesList task but never bundled into the APK.
 val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
 
 dependencies {
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
+    patchListGeneratorClasspath(kotlin("reflect"))
 
     // Unit tests for patch helpers/tables; the patcher is only provided at patch time otherwise.
     testImplementation(kotlin("test"))

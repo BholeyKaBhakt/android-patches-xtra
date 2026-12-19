@@ -4,19 +4,18 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_STELLARIUM
 
-/**
- * Adds a dialog to download, import (.zip) or remove Stellarium's extended deep catalog (deep-sky
- * objects, mag 8–12 stars, DSS imagery), shown on first run and from a launcher long-press
- * shortcut. Hooks the main activity's `onResume()` and Qt's `onNewIntent()` (the shortcut on a
- * running app). Loading is handled by the nameless dependency [loadExtendedCatalogShimPatch].
- */
+/** Adds a dialog to download, import or remove the extended deep catalog. */
 
 private const val MAIN_ACTIVITY = "Lcom/stellariumlabs/stellarium/mobile/StellariumFree;"
 private const val QT_ACTIVITY_BASE = "Lorg/qtproject/qt/android/QtActivityBase;"
 private const val DOWNLOADER =
     "Lio/github/bholeykabhakt/extension/stellariumassetpack/CatalogDownloader;"
+private const val FETCH_LIB = "libQt6Sensors_arm64-v8a.so"
+
+private object Bundled
 
 @Suppress("unused")
 val installExtendedCatalogPatch = patch(
@@ -27,6 +26,12 @@ val installExtendedCatalogPatch = patch(
     dependsOn(loadExtendedCatalogShimPatch)
 
     execute {
+        val lib = Bundled::class.java.getResourceAsStream("/stellarium/$FETCH_LIB")?.use { it.readBytes() }
+            ?: throw PatchException("$FETCH_LIB is missing from the patches file")
+        val target = resourceFile("lib/arm64-v8a/$FETCH_LIB", true)
+        if (target.exists()) throw PatchException("the app already has a lib/arm64-v8a/$FETCH_LIB")
+        target.apply { parentFile?.mkdirs() }.writeBytes(lib)
+
         val activity = mutableClassDefBy(MAIN_ACTIVITY)
         val onResume = activity.methods.firstOrNull {
             it.name == "onResume" && it.parameterTypes.isEmpty() && it.returnType == "V"

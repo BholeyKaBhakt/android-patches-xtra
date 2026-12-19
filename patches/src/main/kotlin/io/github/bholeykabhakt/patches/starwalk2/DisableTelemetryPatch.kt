@@ -15,6 +15,10 @@ import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
  */
 
 internal val STAR_WALK_2_TELEMETRY_SITES = mapOf(
+    "2.23.0" to listOf(
+        telemetryHead("InitFirebaseAnalytics", 0x2680368),
+        telemetryHead("AdsInitializer.Initialize", 0x26C3908),
+    ),
     "2.22.0" to listOf(
         telemetryHead("InitFirebaseAnalytics", 0x25544BC),
         telemetryHead("AdsInitializer.Initialize", 0x2597438),

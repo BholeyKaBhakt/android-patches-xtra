@@ -2,14 +2,9 @@ package io.github.bholeykabhakt.patches.simurelay
 
 import app.morphe.patcher.Fingerprint
 
-/** Handler of the `com.mordiastudio/antimod` method channel: one case per query name. */
-internal object AntiModHandlerFingerprint : Fingerprint(
-    strings = listOf("isSameAppSignature", "isSamePackage", "isEmulator", "isDebuggable"),
-)
-
-/** `configureFlutterEngine`, which runs before the Dart entrypoint reads shared preferences. */
-internal object ConfigureFlutterEngineFingerprint : Fingerprint(
-    definingClass = "Lcom/mordiastudio/simurelayfree/MainActivity;",
-    returnType = "V",
-    strings = listOf("flutterEngine"),
+/** in_app_purchase_android's `fromPurchasesList`: Play `Purchase`s to the Dart-side records. */
+internal object PurchasesTranslatorFingerprint : Fingerprint(
+    returnType = "Ljava/util/List;",
+    parameters = listOf("Ljava/util/List;"),
+    strings = listOf("obfuscatedAccountId", "pendingPurchaseUpdate", "purchaseState"),
 )

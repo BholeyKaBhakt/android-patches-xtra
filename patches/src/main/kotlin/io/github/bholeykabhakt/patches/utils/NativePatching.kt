@@ -57,8 +57,17 @@ object Arm64 {
         return pc + imm.toLong() * 4
     }
 
+    /** `BL label`. */
+    fun isBl(insn: Int) = insn and 0xFC000000.toInt() == 0x94000000.toInt()
+
     /** `CBZ Wt, label` (32-bit). */
     fun isCbzW(insn: Int) = insn and 0xFF000000.toInt() == 0x34000000
+
+    /** `CBNZ Wt, label` (32-bit). */
+    fun isCbnzW(insn: Int) = insn and 0xFF000000.toInt() == 0x35000000
+
+    /** `B.LS label`. */
+    fun isBLs(insn: Int) = insn and 0xFF00001F.toInt() == 0x54000009
 
     fun cbTarget(pc: Long, insn: Int): Long {
         val imm = (insn shl 8) shr 13 // sign-extend imm19 at [23:5]
@@ -142,6 +151,63 @@ fun patchNativeLibraryForVersion(path: String, appLabel: String, table: Map<Stri
     val patches = table.forVersion(appLabel, version, "Add its offsets to the table.")
     patchNativeLibrary(path, appLabel, "the $appLabel v$version offset table is stale") { patches }
 }
+
+/**
+ * Rewrites the native library at [path] with the delta in [deltaResource] (see [applyBinaryDelta]). A missing
+ * library is skipped, as when the APK carries another ABI; one the delta wasn't made for fails.
+ */
+fun replaceNativeLibraryFromDelta(path: String, appLabel: String, deltaResource: String) {
+    val so = resourceFile(path)
+    if (!so.exists()) return
+    val delta = object {}.javaClass.getResourceAsStream(deltaResource)?.use { it.readBytes() }
+        ?: throw PatchException("$deltaResource is missing from the patches file")
+    so.writeBytes(applyBinaryDelta(so.readBytes(), delta, "$appLabel $path"))
+}
+
+/**
+ * Applies a binary delta: `MPDELTA1`, the sha256 of each input it accepts, the sha256
+ * and length of the output, then `WRITE dst len bytes` / `COPY dst src len` (from the input) ops. The
+ * output starts as the input, extended with zeros. Both digests are checked, so a wrong input or a
+ * damaged delta fails instead of producing a broken library.
+ */
+fun applyBinaryDelta(input: ByteArray, delta: ByteArray, label: String): ByteArray {
+    val d = deltaHeader(delta, label)
+    val inputSha = sha256(input)
+    val accepted = List(d.get().toInt() and 0xFF) { ByteArray(32).also(d::get) }
+    if (accepted.none { it.contentEquals(inputSha) }) {
+        throw PatchException("$label is not a build this patch knows (sha256 ${inputSha.toHex()})")
+    }
+    val outputSha = ByteArray(32).also(d::get)
+    val output = input.copyOf(Math.toIntExact(d.getLong()))
+    while (true) {
+        when (val op = d.get().toInt()) {
+            0 -> break
+            1 -> {
+                val dst = Math.toIntExact(d.getLong())
+                d.get(output, dst, d.getInt())
+            }
+            2 -> {
+                val dst = Math.toIntExact(d.getLong())
+                val src = Math.toIntExact(d.getLong())
+                System.arraycopy(input, src, output, dst, d.getInt())
+            }
+            else -> throw PatchException("$label: unknown delta op $op")
+        }
+    }
+    if (!sha256(output).contentEquals(outputSha)) throw PatchException("$label: delta produced the wrong bytes")
+    return output
+}
+
+private fun deltaHeader(delta: ByteArray, label: String): ByteBuffer {
+    val d = ByteBuffer.wrap(delta).order(ByteOrder.LITTLE_ENDIAN)
+    val magic = ByteArray(8).also(d::get)
+    if (!magic.contentEquals("MPDELTA1".toByteArray())) throw PatchException("$label: not a binary delta")
+    return d
+}
+
+private fun sha256(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+
+private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 
 /** The entry for [version], or a [PatchException] listing the supported versions and [howToAdd]. */
 fun <T> Map<String, T>.forVersion(appLabel: String, version: String, howToAdd: String): T =

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.17.0** (`main`) · **36 patches** across **20 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.18.0-dev.1** (`dev`) · **37 patches** across **20 apps** · back to [README](README.md)
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## Autosync (com.ttxapps.autosync)
 
-**Supported versions:** `7.8.3`
+**Supported versions:** `8.0.12`
 
 | Patch | Details |
 |---|---|
@@ -38,7 +38,7 @@
 
 ## Backdrops (com.backdrops.wallpapers)
 
-**Supported versions:** `6.6`
+**Supported versions:** `6.6.2`
 
 | Patch | Details |
 |---|---|
@@ -90,7 +90,7 @@
 
 ## PROTO - circuit simulator (com.proto.circuitsimulator)
 
-**Supported versions:** `1.54.0` `1.53.0`
+**Supported versions:** `1.55.0` `1.54.0` `1.53.0`
 
 | Patch | Details |
 |---|---|
@@ -100,7 +100,7 @@
 
 ## Simurelay (com.mordiastudio.simurelayfree)
 
-**Supported versions:** `3.0.6`
+**Supported versions:** `4.0.2`
 
 | Patch | Details |
 |---|---|
@@ -132,7 +132,7 @@
 
 ## Solid Explorer (pl.solidexplorer2)
 
-**Supported versions:** `3.6.6` `3.6.5` `3.6.4`
+**Supported versions:** `3.6.7` `3.6.6` `3.6.5`
 
 | Patch | Details |
 |---|---|
@@ -143,18 +143,19 @@
 
 ## Speedtest (org.zwanoo.android.speedtest)
 
-**Supported versions:** `7.1.4` `7.0.4`
+**Supported versions:** `7.1.6` `7.1.4`
 
 | Patch | Details |
 |---|---|
 | **AdFree Account** |  |
 | **Disable Logging(analytics)** |  |
+| **Hide Main View Cards** | Hide the cards under the speedtest results.<br><sub>Options: Hide Feedback, Hide Speedtest Articles, Hide Compare Your Speed, +1 more</sub> |
 
 ---
 
 ## Star Walk 2 (com.vitotechnology.StarWalk2Free)
 
-**Supported versions:** `2.22.0`
+**Supported versions:** `2.23.0` `2.22.0`
 
 | Patch | Details |
 |---|---|
@@ -165,7 +166,7 @@
 
 ## Stellarium (com.noctuasoftware.stellarium_free)
 
-**Supported versions:** `1.16.10` `1.16.9` `1.16.8`
+**Supported versions:** `1.17.0` `1.16.10` `1.16.9` `1.16.8`
 
 | Patch | Details |
 |---|---|
@@ -196,7 +197,7 @@
 
 ## Xodo (com.xodo.pdf.reader)
 
-**Supported versions:** `11.3.2`
+**Supported versions:** `11.5.0` `11.3.2`
 
 | Patch | Details |
 |---|---|
@@ -207,7 +208,7 @@
 
 ## Zangi (com.beint.zangi)
 
-**Supported versions:** `7.0.0` `6.6.6` `6.6.4`
+**Supported versions:** `7.0.4` `7.0.0` `6.6.6`
 
 | Patch | Details |
 |---|---|

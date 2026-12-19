@@ -1,5 +1,5 @@
 {
-  "version": "2.17.0",
+  "version": "2.18.0-dev.1",
   "patches": [
     {
       "name": "AdFree Account",
@@ -23,14 +23,14 @@
               "description": null
             },
             {
-              "version": "7.1.4",
+              "version": "7.1.6",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
-              "version": "7.0.4",
+              "version": "7.1.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -56,6 +56,20 @@
           "signatures": null,
           "targets": [
             {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "7.0.4",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "7.0.0",
               "versionCodes": null,
               "isExperimental": false,
@@ -64,13 +78,6 @@
             },
             {
               "version": "6.6.6",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "6.6.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -316,6 +323,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.23.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "2.22.0",
               "versionCodes": null,
               "isExperimental": false,
@@ -351,14 +365,14 @@
               "description": null
             },
             {
-              "version": "7.1.4",
+              "version": "7.1.6",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
-              "version": "7.0.4",
+              "version": "7.1.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -435,6 +449,13 @@
               "description": null
             },
             {
+              "version": "3.6.7",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "3.6.6",
               "versionCodes": null,
               "isExperimental": false,
@@ -443,13 +464,6 @@
             },
             {
               "version": "3.6.5",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "3.6.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -480,6 +494,13 @@
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "11.5.0",
+              "versionCodes": null,
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             },
@@ -536,6 +557,83 @@
       "options": []
     },
     {
+      "name": "Hide Main View Cards",
+      "description": "Hide the cards under the speedtest results.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "org.zwanoo.android.speedtest",
+          "name": "Speedtest",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "7.1.6",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "7.1.4",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "hideFeedback",
+          "title": "Hide Feedback",
+          "description": "The \"would you recommend\" survey.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hideArticles",
+          "title": "Hide Speedtest Articles",
+          "description": "Ookla's article feed.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hideCompareYourSpeed",
+          "title": "Hide Compare Your Speed",
+          "description": "Median speeds of the providers near you.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hideTopOutages",
+          "title": "Hide Top Outages",
+          "description": "Downdetector's top outages. The Downdetector tab stays.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Install Extended (Deep Sky) Catalog",
       "description": "Download or import the deep sky catalog. Long-press the app icon to open it again.",
       "default": true,
@@ -553,6 +651,13 @@
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "1.17.0",
+              "versionCodes": null,
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             },
@@ -728,6 +833,13 @@
               "description": null
             },
             {
+              "version": "1.55.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "1.54.0",
               "versionCodes": null,
               "isExperimental": false,
@@ -768,7 +880,7 @@
               "description": null
             },
             {
-              "version": "3.0.6",
+              "version": "4.0.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -799,6 +911,13 @@
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "1.17.0",
+              "versionCodes": null,
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             },
@@ -885,7 +1004,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "7.8.3",
+              "version": "8.0.12",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -913,7 +1032,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "6.6",
+              "version": "6.6.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1031,6 +1150,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.23.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "2.22.0",
               "versionCodes": null,
               "isExperimental": false,
@@ -1132,6 +1258,20 @@
           "signatures": null,
           "targets": [
             {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "7.0.4",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "7.0.0",
               "versionCodes": null,
               "isExperimental": false,
@@ -1140,13 +1280,6 @@
             },
             {
               "version": "6.6.6",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "6.6.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1205,6 +1338,13 @@
               "description": null
             },
             {
+              "version": "3.6.7",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": "3.6.6",
               "versionCodes": null,
               "isExperimental": false,
@@ -1213,13 +1353,6 @@
             },
             {
               "version": "3.6.5",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "3.6.4",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1248,6 +1381,13 @@
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "11.5.0",
+              "versionCodes": null,
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             },
