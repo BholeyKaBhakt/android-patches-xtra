@@ -66,6 +66,10 @@ class Elf64(val bytes: ByteArray) {
         }
     }
 
+    /** The addresses section [name] spans, or null if the file has no such section. */
+    fun section(name: String): LongRange? =
+        sections.firstOrNull { it.name == name }?.let { it.addr until it.addr + it.size }
+
     /** A defined dynamic symbol by its mangled [name]. */
     fun symbol(name: String): Symbol? = dynsym.firstOrNull { it.name == name && it.vaddr != 0L }
 

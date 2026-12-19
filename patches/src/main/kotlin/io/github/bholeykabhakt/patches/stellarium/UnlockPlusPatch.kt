@@ -9,13 +9,7 @@ import io.github.bholeykabhakt.patches.utils.BinaryPatch
 import io.github.bholeykabhakt.patches.utils.Elf64
 import io.github.bholeykabhakt.patches.utils.patchNativeLibrary
 
-/**
- * Stellarium Mobile (Qt6 / C++): unlocks Plus in the arm64 engine library. Sites are found by their
- * exported symbols (class `StelAPI` up to 1.16.x, `SweEngine` from 1.17.0), so new releases need no offsets:
- *  - `getHasFeaturePLUS` / `hasValidLicense` → `MOV X0,X8 ; MOV W1,#1 ; B QVariant::QVariant(bool)`;
- *  - `getAppVariant`'s `LDRB ; CBZ` to the "free" arm is NOP-ed so it reports "plus";
- *  - 1.17.0+: license.c's recompute takes its (release-dead) debug-unlock branch, i.e. the Plus path.
- */
+/** Unlocks Plus in the arm64 engine. Sites are found by exported symbols (`StelAPI` up to 1.16.x, `SweEngine` from 1.17.0). */
 
 private const val LIB_PATH = "lib/arm64-v8a/libstellarium-mobile-plus_arm64-v8a.so"
 
@@ -31,6 +25,13 @@ private const val APP_VARIANT = "13getAppVariantEv"
 private val API_CLASSES = listOf("StelAPI", "SweEngine")
 
 private const val SET_ENTITLEMENT = "swe_license_set_entitlement"
+
+// Play Asset Delivery's native API, as the engine imports it.
+private const val PACK_LOCATION = "AssetPackManager_getAssetPackLocation"
+private const val PACK_STORAGE = "AssetPackLocation_getStorageMethod"
+private const val PACK_REQUEST_INFO = "AssetPackManager_requestInfo"
+
+private const val CMP_W0_1 = 0x7100041F // CMP W0, #1
 private const val SET_PURCHASES_JSON = "swe_license_set_purchases_json"
 
 /** `TBNZ Wt, #31, label`. */
@@ -78,8 +79,6 @@ private fun Elf64.forcePlusVariant(): BinaryPatch {
         Arm64.isLdrbW(ldrb) && Arm64.isCbzW(insn) && Arm64.rt(ldrb) == Arm64.rt(insn) &&
             loadsString(Arm64.cbTarget(pc, insn)) == "free"
     }?.second
-        // Already patched: the flag load is followed by our NOP. Only accepted as the single such pair
-        // in a function that still loads "free", which keeps an unrelated NOP from passing as patched.
         ?: pcs.zipWithNext().filter { (prev, pc) -> Arm64.isLdrbW(word(prev)) && word(pc) == Arm64.NOP }
             .singleOrNull()?.second?.takeIf { pcs.any { loadsString(it) == "free" } }
         ?: throw PatchException("Stellarium: getAppVariant() flag branch not found")
@@ -90,11 +89,7 @@ private fun Elf64.forcePlusVariant(): BinaryPatch {
 private fun Elf64.tailJumps(fn: Elf64.Symbol): Set<Long> =
     addresses(fn).filter { isB(word(it)) }.mapNotNull { Arm64.branchTarget(it, word(it)) }.toSet()
 
-/**
- * license.c recompute (1.17.0+, else null), a tail-jump target of both setters:
- * `LDRB Wn, [debug_unlock] ; CBZ Wn, <entitlement path>` → NOP the CBZ. The target must open with the
- * entitlement sign test (`TBNZ #31`) and the fall-through (Plus path) look up "stars".
- */
+/** license.c recompute (1.17.0+): NOP the debug-unlock CBZ so it takes the Plus path. */
 private fun Elf64.forcePlusRecompute(): BinaryPatch? {
     val setEntitlement = symbol(SET_ENTITLEMENT) ?: return null
     val setPurchases = requireSymbol(SET_PURCHASES_JSON)
@@ -124,6 +119,45 @@ private fun Elf64.loadsString(pc: Long): String? {
     return runCatching { string(Arm64.adrpTarget(pc, adrp) + Arm64.addImm(add)) }.getOrNull()
 }
 
+/** Never asks Play for the extended pack: `ask` becomes a `B` to the function's epilogue. */
+private fun Elf64.skipPlayPackRequest(): BinaryPatch {
+    fun stub(name: String) = pltStub(name) ?: throw PatchException("Stellarium: $name import not found")
+    val location = stub(PACK_LOCATION)
+    val storage = stub(PACK_STORAGE)
+    val requestInfo = stub(PACK_REQUEST_INFO)
+    val text = section(".text") ?: throw PatchException("Stellarium: library has no .text")
+    val sites = (text.first until text.last - 16 step 4)
+        .mapNotNull { packRequest(it, location, storage, requestInfo) }
+    val (ask, exit) = sites.singleOrNull()
+        ?: throw PatchException("Stellarium: data-pack request not found (${sites.size} candidates)")
+    return BinaryPatch(
+        "data pack: skip the Play request", fileOffset(ask),
+        expected = intArrayOf(word(ask)), replacement = intArrayOf(Arm64.b(ask.toInt(), exit.toInt())),
+    )
+}
+
+/** For a `BL getAssetPackLocation` at [pc] that opens the pack setup: its `ask` block and the epilogue. */
+private fun Elf64.packRequest(pc: Long, location: Long, storage: Long, requestInfo: Long): Pair<Long, Long>? {
+    fun calls(at: Long, target: Long) = word(at).let { Arm64.isBl(it) && Arm64.branchTarget(at, it) == target }
+    if (!calls(pc, location)) return null
+    val cbnz = word(pc + 4)
+    if (!Arm64.isCbnzW(cbnz)) return null
+    val ask = Arm64.cbTarget(pc + 4, cbnz)
+    val getStorage = (2..5).map { pc + it * 4L }.firstOrNull { calls(it, storage) } ?: return null
+    if (word(getStorage + 4) != CMP_W0_1 || !Arm64.isBLs(word(getStorage + 8)) || ask != getStorage + 12) return null
+    val request = (0..6).map { ask + it * 4L }.firstOrNull { calls(it, requestInfo) } ?: return null
+    val exit = (1..128).map { request + it * 4L }.firstOrNull(::isStackGuardCheck) ?: return null
+    return ask to exit
+}
+
+/** `LDR Xa, [Xg, #0x28] ; LDUR Xb, [X29, #-8] ; CMP Xa, Xb`: the stack-protector check that opens an epilogue. */
+private fun Elf64.isStackGuardCheck(pc: Long): Boolean {
+    val ldr = word(pc)
+    val ldur = word(pc + 4)
+    return ldr and 0xFFFFFC00.toInt() == 0xF9401400.toInt() && ldur and 0xFFFFFFE0.toInt() == 0xF85F83A0.toInt() &&
+        word(pc + 8) == 0xEB00001F.toInt() or (Arm64.rt(ldur) shl 16) or (Arm64.rt(ldr) shl 5)
+}
+
 internal fun stellariumPlusPatches(lib: ByteArray): List<BinaryPatch> {
     val elf = Elf64(lib)
     val ctor = elf.pltStub(QVARIANT_BOOL) ?: throw PatchException("Stellarium: QVariant(bool) import not found")
@@ -132,6 +166,7 @@ internal fun stellariumPlusPatches(lib: ByteArray): List<BinaryPatch> {
         elf.returnQVariantTrue(HAS_VALID_LICENSE, ctor),
         elf.forcePlusVariant(),
         elf.forcePlusRecompute(),
+        elf.skipPlayPackRequest(),
     )
 }
 

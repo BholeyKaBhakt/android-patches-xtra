@@ -21,23 +21,11 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.security.DigestInputStream;
-import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/**
- * Streams a .zip from a URL or a picked document straight into a staging dir (no temp archive,
- * so the disk peak is the extracted size), then swaps it into place. Entries are re-rooted at
- * the first path segment named in {@code roots}, so a zip with an extra top folder (e.g. a Play
- * dump's {@code assets/}) installs the same; anything outside it is skipped. SHA-256 is computed
- * while streaming and checked before the swap: the given one, else a {@code <url>.sha256} published
- * next to the download (skipped when that file does not exist). Work runs on a background thread behind
- * a cancellable progress dialog; the {@link Callback} fires on the UI thread.
- */
+/** Streams a .zip into a staging dir behind a progress dialog, then swaps it into place. */
 public final class ZipInstaller {
 
     public interface Callback {
@@ -47,19 +35,49 @@ public final class ZipInstaller {
         void onFailure(String error);
     }
 
+    /** A download opened at run time, on the worker thread. */
+    public interface Source {
+        Stream open() throws IOException;
+    }
+
+    public abstract static class Stream extends InputStream {
+        public abstract long size();
+
+        public abstract String label();
+
+        public abstract void abort();
+    }
+
+    /** Work that is not an archive, run behind the same dialog. */
+    public interface Job {
+        void run(Progress p) throws IOException;
+
+        void abort();
+    }
+
+    public interface Progress {
+        void phase(String text);
+
+        void bytes(long done, long total);
+
+        void count(long done, long total, String unit);
+
+        void finishing(String detail);
+
+        void check() throws IOException;
+    }
+
     /** Checks the staged tree before it replaces the current one; return an error or null. */
     public interface Validator {
         String check(File staged);
     }
 
-    /**
-     * Optional one-line label at the archive root (e.g. the pack version). Shown in the dialog as
-     * soon as it is unpacked, so pack it first; {@link #label(File)} reads it back after install.
-     */
+    /** Optional one-line label at the archive root (e.g. the pack version). */
     public static final String LABEL_FILE = "VERSION";
 
-    /** Dark device-default dialogs, shared with the caller's own dialogs so they all match. */
     public static final int THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
+
+    private static final String WORKER = "QtThread";
 
     private static final class Cancelled extends IOException {
     }
@@ -67,17 +85,37 @@ public final class ZipInstaller {
     private ZipInstaller() {
     }
 
-    public static void fromUrl(Activity activity, String url, String sha256, File dest, String[] roots,
-                               Validator validator, String title, Callback cb) {
-        start(activity, null, url, sha256, dest, roots, validator, title, cb);
+    public static void fromSource(Activity activity, Source source, File dest, String[] roots,
+                                  Validator validator, String title, Callback cb) {
+        start(activity, null, source, dest, roots, validator, title, cb);
     }
 
     public static void fromUri(Activity activity, Uri uri, File dest, String[] roots,
                                Validator validator, String title, Callback cb) {
-        start(activity, uri, null, null, dest, roots, validator, title, cb);
+        start(activity, uri, null, dest, roots, validator, title, cb);
     }
 
-    private static void start(final Activity activity, final Uri uri, final String url, final String sha256,
+    public static void run(final Activity activity, final Job job, String title, String firstPhase, final Callback cb) {
+        final Ui ui = new Ui(activity, title, firstPhase);
+        ui.job = job;
+        activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    job.run(new JobProgress(ui));
+                    ui.check();
+                    finish(activity, ui, cb, null, false);
+                } catch (Exception e) {
+                    boolean cancelled = e instanceof Cancelled || ui.cancelled;
+                    String msg = e.getMessage();
+                    finish(activity, ui, cb, msg == null ? e.getClass().getSimpleName() : msg, cancelled);
+                }
+            }
+        }, WORKER).start();
+    }
+
+    private static void start(final Activity activity, final Uri uri, final Source source,
                               final File dest, final String[] roots, final Validator validator,
                               final String title, final Callback cb) {
         final Ui ui = new Ui(activity, title, uri == null ? "Connecting…" : "Opening file…");
@@ -88,39 +126,37 @@ public final class ZipInstaller {
             public void run() {
                 File stage = new File(dest.getParentFile(), dest.getName() + ".tmp");
                 File old = new File(dest.getParentFile(), dest.getName() + ".old");
-                HttpURLConnection conn = null;
+                Stream opened = null;
                 try {
                     deleteRecursive(stage);
                     deleteRecursive(old);
                     InputStream raw;
                     long total;
-                    if (uri != null) {
+                    String label = null;
+                    if (source != null) {
+                        opened = source.open();
+                        ui.stream = opened;
+                        ui.check();
+                        raw = opened;
+                        total = opened.size();
+                        label = opened.label();
+                    } else {
                         raw = activity.getContentResolver().openInputStream(uri);
                         if (raw == null) throw new IOException("cannot open the file");
                         total = sizeOf(activity, uri);
-                    } else {
-                        conn = open(url, ui);
-                        raw = conn.getInputStream();
-                        total = conn.getContentLengthLong();
                     }
                     ui.base = uri == null ? "Downloading and unpacking" : "Unpacking";
                     ui.phase(ui.base);
-                    String expected = sha256;
-                    if (uri == null && !wantsSha(expected)) expected = sidecarSha(url + ".sha256");
-                    MessageDigest md = wantsSha(expected) ? MessageDigest.getInstance("SHA-256") : null;
-                    InputStream in = new Progress(new BufferedInputStream(raw, 1 << 16), total, ui);
-                    if (md != null) in = new DigestInputStream(in, md);
+                    InputStream in = new Counting(new BufferedInputStream(raw, 1 << 16), total, ui);
                     try {
                         extract(in, stage, roots, ui);
-                        drain(in); // central directory, so the digest covers the whole file
+                        drain(in);
                     } finally {
                         in.close();
                     }
                     ui.phase("Checking files");
-                    ui.finishing();
-                    if (md != null && !hex(md.digest()).equalsIgnoreCase(expected.trim())) {
-                        throw new IOException("checksum mismatch, the file is damaged or not the expected one");
-                    }
+                    ui.finishing(ui.files + " files");
+                    if (label != null && !new File(stage, LABEL_FILE).exists()) writeLabel(stage, label);
                     String bad = validator == null ? null : validator.check(stage);
                     if (bad != null) throw new IOException(bad);
                     ui.check();
@@ -138,58 +174,16 @@ public final class ZipInstaller {
                     String msg = e.getMessage();
                     finish(activity, ui, cb, msg == null ? e.getClass().getSimpleName() : msg, cancelled);
                 } finally {
-                    if (conn != null) conn.disconnect();
+                    if (opened != null) {
+                        try {
+                            opened.close();
+                        } catch (IOException ignored) {
+                            // already closed with the extractor's stream
+                        }
+                    }
                 }
             }
-        }, "zip-install").start();
-    }
-
-    /**
-     * The hash from a {@code sha256sum}-style file ({@code <hex>  <name>}), or null when it is
-     * absent (HTTP 404). Any other failure aborts, so a download is never silently unchecked.
-     */
-    private static String sidecarSha(String url) throws IOException {
-        HttpURLConnection c;
-        try {
-            c = open(url, null);
-        } catch (IOException e) {
-            if (e.getMessage() != null && e.getMessage().contains("404")) return null;
-            throw new IOException("cannot read the checksum file: " + e.getMessage());
-        }
-        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()))) {
-            String line = r.readLine();
-            String hex = line == null ? "" : line.trim().split("\\s+")[0];
-            if (!hex.matches("[0-9a-fA-F]{64}")) throw new IOException("the checksum file is malformed");
-            return hex;
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static HttpURLConnection open(String url, Ui ui) throws IOException {
-        String current = url;
-        for (int redirects = 0; redirects < 6; redirects++) {
-            if (ui != null) ui.check();
-            HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(30000);
-            c.setReadTimeout(60000);
-            if (ui != null) ui.conn = c;
-            int code = c.getResponseCode();
-            if (code >= 300 && code < 400) {
-                String loc = c.getHeaderField("Location");
-                c.disconnect();
-                if (loc == null) throw new IOException("redirect without Location");
-                current = new URL(new URL(current), loc).toString();
-                continue;
-            }
-            if (code != 200) {
-                c.disconnect();
-                throw new IOException(code == 404 ? "the file is not on the server (HTTP 404)" : "server replied HTTP " + code);
-            }
-            return c;
-        }
-        throw new IOException("too many redirects");
+        }, WORKER).start();
     }
 
     private static void extract(InputStream in, File stage, String[] roots, Ui ui) throws IOException {
@@ -229,7 +223,6 @@ public final class ZipInstaller {
         if (files == 0) throw new IOException("not a catalog archive");
     }
 
-    /** Path up to the first segment named in {@code roots}, or null if this entry has none. */
     private static String prefixOf(String name, String[] roots) {
         String[] parts = name.split("/");
         StringBuilder prefix = new StringBuilder();
@@ -238,6 +231,15 @@ public final class ZipInstaller {
             prefix.append(part).append('/');
         }
         return null;
+    }
+
+    private static void writeLabel(File dir, String label) throws IOException {
+        OutputStream o = new FileOutputStream(new File(dir, LABEL_FILE));
+        try {
+            o.write((label + "\n").getBytes("UTF-8"));
+        } finally {
+            o.close();
+        }
     }
 
     private static void drain(InputStream in) throws IOException {
@@ -255,16 +257,6 @@ public final class ZipInstaller {
         return -1;
     }
 
-    private static boolean wantsSha(String sha) {
-        return sha != null && !sha.trim().isEmpty();
-    }
-
-    private static String hex(byte[] digest) {
-        StringBuilder sb = new StringBuilder();
-        for (byte b : digest) sb.append(String.format(Locale.US, "%02x", b));
-        return sb.toString();
-    }
-
     public static void deleteRecursive(File f) {
         if (f == null || !f.exists()) return;
         File[] kids = f.listFiles();
@@ -272,7 +264,6 @@ public final class ZipInstaller {
         f.delete();
     }
 
-    /** First line of {@link #LABEL_FILE} in {@code dir}, or null. */
     public static String label(File dir) {
         File f = new File(dir, LABEL_FILE);
         if (!f.isFile() || f.length() > 4096) return null;
@@ -284,7 +275,6 @@ public final class ZipInstaller {
         }
     }
 
-    /** Total size of the files under {@code f}. */
     public static long sizeOnDisk(File f) {
         if (f == null || !f.exists()) return 0;
         if (f.isFile()) return f.length();
@@ -294,7 +284,6 @@ public final class ZipInstaller {
         return sum;
     }
 
-    /** Decimal units, like download hosts report sizes. */
     public static String human(long bytes) {
         if (bytes < 0) return "?";
         double mb = bytes / 1_000_000.0;
@@ -337,7 +326,8 @@ public final class ZipInstaller {
         final ProgressBar bar;
         final TextView detail;
         volatile boolean cancelled;
-        volatile HttpURLConnection conn;
+        volatile Stream stream;
+        volatile Job job;
         volatile int files;
         volatile String base = "";
 
@@ -384,13 +374,14 @@ public final class ZipInstaller {
                     cancelled = true;
                     cancel.setEnabled(false);
                     cancel.setText("Cancelling…");
-                    final HttpURLConnection c = conn;
-                    if (c != null) {
-                        // Unblocks a stalled read; off the UI thread since it touches the socket.
+                    final Stream st = stream;
+                    final Job jb = job;
+                    if (st != null || jb != null) {
                         new Thread(new Runnable() {
                             @Override
                             public void run() {
-                                c.disconnect();
+                                if (st != null) st.abort();
+                                if (jb != null) jb.abort();
                             }
                         }, "zip-cancel").start();
                     }
@@ -411,13 +402,12 @@ public final class ZipInstaller {
             });
         }
 
-        /** Past the point of no return: the swap is quick, so Cancel goes away. */
-        void finishing() {
+        void finishing(final String text) {
             ui(new Runnable() {
                 @Override
                 public void run() {
                     bar.setIndeterminate(true);
-                    detail.setText(files + " files");
+                    detail.setText(text);
                     dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setVisibility(View.GONE);
                 }
             });
@@ -444,6 +434,19 @@ public final class ZipInstaller {
             });
         }
 
+        void counted(final long done, final long total, final String unit) {
+            ui(new Runnable() {
+                @Override
+                public void run() {
+                    if (total > 0) {
+                        bar.setIndeterminate(false);
+                        bar.setProgress((int) Math.min(1000, done * 1000 / total));
+                    }
+                    detail.setText(done + " of " + total + " " + unit);
+                }
+            });
+        }
+
         void dismiss() {
             try {
                 dialog.dismiss();
@@ -457,8 +460,62 @@ public final class ZipInstaller {
         }
     }
 
-    /** Counts bytes read, honours Cancel, and refreshes the dialog a few times a second. */
-    private static final class Progress extends FilterInputStream {
+    private static final class JobProgress implements Progress {
+        private final Ui ui;
+        private long lastTick, windowStart, windowBytes, lastBytes = -1, started;
+        private double rate;
+
+        JobProgress(Ui ui) {
+            this.ui = ui;
+        }
+
+        @Override
+        public void phase(String text) {
+            lastTick = 0;
+            ui.phase(text);
+        }
+
+        @Override
+        public void bytes(long done, long total) {
+            long now = SystemClock.elapsedRealtime();
+            if (lastBytes < 0) {
+                started = windowStart = now;
+                lastBytes = done;
+            }
+            windowBytes += done - lastBytes;
+            lastBytes = done;
+            if (now - lastTick < Counting.TICK_MS) return;
+            lastTick = now;
+            long span = now - windowStart;
+            if (span >= 2000) {
+                double r = windowBytes * 1000.0 / span;
+                rate = rate == 0 ? r : rate * 0.6 + r * 0.4;
+                windowStart = now;
+                windowBytes = 0;
+            }
+            ui.progress(done, total, now - started >= 2000 ? rate : 0);
+        }
+
+        @Override
+        public void count(long done, long total, String unit) {
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastTick < Counting.TICK_MS && done < total) return;
+            lastTick = now;
+            ui.counted(done, total, unit);
+        }
+
+        @Override
+        public void finishing(String detail) {
+            ui.finishing(detail);
+        }
+
+        @Override
+        public void check() throws IOException {
+            ui.check();
+        }
+    }
+
+    private static final class Counting extends FilterInputStream {
         private static final long TICK_MS = 300;
         private final long total;
         private final Ui ui;
@@ -469,7 +526,7 @@ public final class ZipInstaller {
         private long windowBytes;
         private double rate;
 
-        Progress(InputStream in, long total, Ui ui) {
+        Counting(InputStream in, long total, Ui ui) {
             super(in);
             this.total = total;
             this.ui = ui;
@@ -500,7 +557,6 @@ public final class ZipInstaller {
             lastTick = now;
             long span = now - windowStart;
             if (span >= 2000) {
-                // Smoothed rate over ~2 s windows; the first window seeds it.
                 double r = windowBytes * 1000.0 / span;
                 rate = rate == 0 ? r : rate * 0.6 + r * 0.4;
                 windowStart = now;

@@ -24,42 +24,52 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Collections;
 import java.util.Date;
 
 import io.github.bholeykabhakt.extension.common.ZipInstaller;
 
-/**
- * The extended catalog dialog: download it, import a zip the user already has, or remove it.
- * Shown once on first launch while the pack is missing, and any time from the launcher
- * long-press shortcut this class publishes. The engine loads the pack only at startup, so a
- * change offers <b>Restart now</b>. {@link AssetShim} makes the engine see the installed files.
- */
-@SuppressWarnings("deprecation") // android.app.Fragment: gets the picker result without hooking the Qt activity.
+/** The extended catalog dialog: download, update, import or remove it. */
+@SuppressWarnings("deprecation")
 public final class CatalogDownloader {
 
+    private static final String TITLE = "Deep sky catalog";
+    private static final String CREDIT = "bу⁢⁤⁡ @ВhоlеyКaBhаkt";
     private static final String EXTRA_OPEN = "io.github.bholeykabhakt.stellarium.CATALOG";
     private static final String SHORTCUT_ID = "deep_sky_catalog";
     private static final String PREFS = "stellarium_catalog";
     private static final String PREF_PROMPTED = "prompted";
     private static final String PICKER_TAG = "catalog_picker";
     private static final String[] ROOTS = {"dso", "stars", "surveys", "README", ZipInstaller.LABEL_FILE};
-    private static final String DOWNLOAD_SIZE = "258 MB";
-    private static final String INSTALLED_SIZE = "293 MB";
+    private static final String LIB = "Qt6Sensors_arm64-v8a";
+
+    private static boolean libLoaded;
 
     private static volatile boolean resumedOnce = false;
 
     private CatalogDownloader() {
     }
 
-    // Empty URL hides Download. Empty SHA: use <url>.sha256 from the release if it is there.
-    public static String configUrl() {
-        return "https://github.com/BholeyKaBhakt/strl-data-pack/releases/latest/download/st-xtra-data.zip";
+    private static native long a(String packDir);
+
+    private static native int b(long handle);
+
+    private static native long c(long handle, int op);
+
+    private static boolean supported() {
+        return "aarch64".equals(System.getProperty("os.arch"));
     }
 
-    public static String configSha() {
-        return "";
+    private static synchronized void loadNative() throws IOException {
+        if (libLoaded) return;
+        try {
+            System.loadLibrary(LIB);
+            libLoaded = true;
+        } catch (Throwable t) {
+            throw new IOException("downloading is not supported on this device");
+        }
     }
 
     /** Injected at the start of the main activity's onResume(). */
@@ -78,7 +88,7 @@ public final class CatalogDownloader {
         post(activity);
     }
 
-    /** Injected at the start of the Qt activity's onNewIntent(): the shortcut on a running app. */
+    /** Injected at the start of the Qt activity's onNewIntent(). */
     public static void onNewIntent(Activity activity, Intent intent) {
         if (consumeOpenExtra(intent)) post(activity);
     }
@@ -107,7 +117,7 @@ public final class CatalogDownloader {
                     .setClassName(app.getPackageName(), activity.getClass().getName())
                     .putExtra(EXTRA_OPEN, true);
             ShortcutInfo info = new ShortcutInfo.Builder(app, SHORTCUT_ID)
-                    .setShortLabel("Deep sky catalog")
+                    .setShortLabel(TITLE)
                     .setIcon(Icon.createWithResource(app, app.getApplicationInfo().icon))
                     .setIntent(open)
                     .build();
@@ -120,13 +130,15 @@ public final class CatalogDownloader {
     private static void showMenu(final Activity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         final boolean installed = AssetShim.isPackPresent();
-        final String url = configUrl();
         final Context ctx = new ContextThemeWrapper(activity, ZipInstaller.THEME);
 
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, ZipInstaller.dp(ctx, 4), 0, 0);
+        box.setPadding(0, 0, 0, 0);
 
+        TextView credit = text(ctx, CREDIT, 11, 0.45f);
+        pad(ctx, credit, 10);
+        box.addView(credit);
         final TextView status = text(ctx, installed ? "Installed" : "Not installed", 14, 1f);
         status.setTypeface(Typeface.DEFAULT_BOLD);
         status.setTextColor(installed ? 0xFF81C995 : 0xFFFDD663);
@@ -138,19 +150,18 @@ public final class CatalogDownloader {
         box.addView(about);
 
         final AlertDialog dialog = new AlertDialog.Builder(activity, ZipInstaller.THEME)
-                .setTitle("Deep sky catalog")
+                .setTitle(TITLE)
                 .setView(box)
                 .setNegativeButton(installed ? "Close" : "Not now", null)
                 .create();
 
-        if (url != null && !url.isEmpty()) {
-            box.addView(action(ctx, dialog, installed ? "Download again" : "Download",
-                    installed ? "Replace it with the latest release" : DOWNLOAD_SIZE + " download, about "
-                            + INSTALLED_SIZE + " once unpacked",
+        if (supported()) {
+            box.addView(action(ctx, dialog, installed ? "Check for updates" : "Download",
+                    installed ? "Downloads only the changes" : "Downloads the full catalog",
                     new Runnable() {
                         @Override
                         public void run() {
-                            download(activity, url);
+                            update(activity, installed, installed ? "Checking for updates" : "Downloading catalog");
                         }
                     }));
         }
@@ -172,7 +183,6 @@ public final class CatalogDownloader {
         dialog.show();
 
         if (installed) {
-            // Size and date need a walk over ~7k files; fill them in when ready.
             final File dir = packDir(activity);
             new Thread(new Runnable() {
                 @Override
@@ -207,7 +217,6 @@ public final class CatalogDownloader {
         v.setPadding(side, 0, side, ZipInstaller.dp(ctx, bottomDp));
     }
 
-    /** A tappable two-line row: what it does and what it costs. */
     private static View action(Context ctx, final AlertDialog dialog, String title, String hint, final Runnable run) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.VERTICAL);
@@ -239,14 +248,134 @@ public final class CatalogDownloader {
         return new File(activity.getFilesDir(), AssetShim.PACK_NAME);
     }
 
-    private static void download(final Activity activity, final String url) {
-        ZipInstaller.fromUrl(activity, url, configSha(), packDir(activity), ROOTS, VALIDATOR,
-                "Downloading catalog", result(activity, "Download failed", new Runnable() {
+    private static void update(final Activity activity, final boolean ask, final String title) {
+        final Updater job = new Updater(packDir(activity), ask);
+        ZipInstaller.run(activity, job, title, "Connecting…", new ZipInstaller.Callback() {
+            @Override
+            public void onSuccess() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (job.upToDate) {
+                    new AlertDialog.Builder(activity, ZipInstaller.THEME)
+                            .setTitle("Up to date")
+                            .setMessage("Catalog v" + job.latest + " is the latest.")
+                            .setPositiveButton("Close", null)
+                            .show();
+                } else if (job.pending) {
+                    String what = job.installed > 0
+                            ? "Catalog v" + job.installed + " can be updated to v" + job.latest + ": "
+                            + ZipInstaller.human(job.left) + " to download."
+                            : "The installed catalog is not a version this update knows, so it would be replaced "
+                            + "with v" + job.latest + ": " + ZipInstaller.human(job.left) + " to download.";
+                    new AlertDialog.Builder(activity, ZipInstaller.THEME)
+                            .setTitle("Update available")
+                            .setMessage(what)
+                            .setNegativeButton("Not now", null)
+                            .setPositiveButton("Update", new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface d, int w) {
+                                    update(activity, false, job.installed > 0 ? "Updating catalog" : "Downloading catalog");
+                                }
+                            })
+                            .show();
+                } else {
+                    offerRestart(activity, job.from > 0 ? "Catalog updated" : "Catalog installed",
+                            "Catalog v" + job.latest + " is ready. Restart Stellarium to load it.");
+                }
+            }
+
+            @Override
+            public void onFailure(String error) {
+                result(activity, ask ? "Check failed" : "Download failed", new Runnable() {
                     @Override
                     public void run() {
-                        download(activity, url);
+                        update(activity, ask, title);
                     }
-                }));
+                }).onFailure(error);
+            }
+        });
+    }
+
+    private static String error(int code) {
+        switch (code) {
+            case -1: return "the download was interrupted, check the connection";
+            case -2: return "the download did not match the expected files";
+            case -3: return "the files could not be written; check the free space";
+            case -4: return "the downloaded files did not check out";
+            case -5: return "cancelled";
+            default: return "the update failed (" + code + ")";
+        }
+    }
+
+    private static final class Updater implements ZipInstaller.Job {
+        private final File dir;
+        private final boolean checkOnly;
+        private long handle;
+        volatile boolean upToDate, pending;
+        volatile long latest, installed, from, left;
+
+        Updater(File dir, boolean checkOnly) {
+            this.dir = dir;
+            this.checkOnly = checkOnly;
+        }
+
+        @Override
+        public void run(ZipInstaller.Progress p) throws IOException {
+            loadNative();
+            long h = a(dir.getAbsolutePath());
+            if (h == 0) throw new IOException("the catalog could not be reached, check the connection");
+            synchronized (this) {
+                handle = h;
+            }
+            try {
+                int plan = (int) c(h, 0);
+                latest = c(h, 1);
+                installed = c(h, 8);
+                long total = c(h, 4);
+                left = total - c(h, 5);
+                if (plan == 0) {
+                    upToDate = true;
+                    return;
+                }
+                if (checkOnly) {
+                    pending = true;
+                    return;
+                }
+                from = plan == 1 ? installed : 0;
+                File parent = dir.getParentFile();
+                long need = left + (plan == 2 ? total + total / 8 : ZipInstaller.sizeOnDisk(dir));
+                if (parent != null && parent.getUsableSpace() < need) {
+                    throw new IOException("this needs " + ZipInstaller.human(need) + " of free space");
+                }
+                p.phase(plan == 1 ? "Downloading the changes" : "Downloading");
+                int last = 0;
+                for (;;) {
+                    p.check();
+                    int r = b(h);
+                    if (r == 0) break;
+                    if (r < 0) throw new IOException(error(r));
+                    if (r == 1) {
+                        p.bytes(c(h, 5), total);
+                    } else if (r == 2) {
+                        if (last != 2) p.phase("Checking and installing");
+                        p.count(c(h, 7), c(h, 6), "files");
+                    } else if (r == 3 && last != 3) {
+                        p.phase("Finishing");
+                        p.finishing(c(h, 6) + " files");
+                    }
+                    last = r;
+                }
+            } finally {
+                synchronized (this) {
+                    c(h, 3);
+                    handle = 0;
+                }
+            }
+        }
+
+        @Override
+        public synchronized void abort() {
+            if (handle != 0) c(handle, 2);
+        }
     }
 
     static void importUri(final Activity activity, Uri uri) {
@@ -334,10 +463,14 @@ public final class CatalogDownloader {
             Toast.makeText(activity, "Could not remove the catalog", Toast.LENGTH_LONG).show();
             return;
         }
+        final File parent = dir.getParentFile();
+        final String name = dir.getName();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 ZipInstaller.deleteRecursive(doomed);
+                ZipInstaller.deleteRecursive(new File(parent, name + ".upd"));
+                ZipInstaller.deleteRecursive(new File(parent, name + ".new"));
             }
         }, "catalog-remove").start();
         offerRestart(activity, "Catalog removed", "Restart Stellarium to finish removing it.");
@@ -359,7 +492,7 @@ public final class CatalogDownloader {
                 .show();
     }
 
-    /** Relaunch fresh so the native engine re-inits and (un)loads the pack. */
+    /** Relaunch so the engine reloads the pack. */
     private static void restart(Activity activity) {
         Context ctx = activity.getApplicationContext();
         Intent intent = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
@@ -377,7 +510,7 @@ public final class CatalogDownloader {
         @Override
         public void onCreate(Bundle state) {
             super.onCreate(state);
-            if (state != null) return; // result still pending from before a recreate
+            if (state != null) return;
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("*/*")

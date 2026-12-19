@@ -57,8 +57,17 @@ object Arm64 {
         return pc + imm.toLong() * 4
     }
 
+    /** `BL label`. */
+    fun isBl(insn: Int) = insn and 0xFC000000.toInt() == 0x94000000.toInt()
+
     /** `CBZ Wt, label` (32-bit). */
     fun isCbzW(insn: Int) = insn and 0xFF000000.toInt() == 0x34000000
+
+    /** `CBNZ Wt, label` (32-bit). */
+    fun isCbnzW(insn: Int) = insn and 0xFF000000.toInt() == 0x35000000
+
+    /** `B.LS label`. */
+    fun isBLs(insn: Int) = insn and 0xFF00001F.toInt() == 0x54000009
 
     fun cbTarget(pc: Long, insn: Int): Long {
         val imm = (insn shl 8) shr 13 // sign-extend imm19 at [23:5]

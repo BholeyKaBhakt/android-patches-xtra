@@ -8,14 +8,7 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.iface.Method
 import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_STELLARIUM
 
-/**
- * Nameless internal dependency of [installExtendedCatalogPatch] (not user-selectable).
- *
- * Shims the Play Asset Delivery Java API so Stellarium loads its extended deep catalog from a
- * local directory: `AssetPackManager.getPackLocation("asset_pack_extended")` is short-circuited
- * to return a [ShimAssetPackLocation] under the app's files dir when the pack is present there
- * (else null, as stock). No native edits.
- */
+/** Nameless dependency of [installExtendedCatalogPatch]: loads the extended catalog from the app's files dir. */
 
 private const val ASSET_PACK_LOCATION =
     "Lcom/google/android/play/core/assetpacks/AssetPackLocation;"
@@ -40,9 +33,7 @@ val loadExtendedCatalogShimPatch = patch {
 
             mutableClassDefBy(classDef.type).methods.filter { it.isPackLocationGetter() }.forEach { method ->
 
-                // Short-circuit: return the shim location (or null) before the
-                // original Play Core logic. v0 is written then returned, so it is
-                // safe regardless of the method's register layout.
+                // Return the shim's location (or null) before Play Core's own logic.
                 method.addInstructions(
                     0,
                     """
