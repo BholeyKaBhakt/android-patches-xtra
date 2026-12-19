@@ -1,3 +1,21 @@
+## [2.18.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.17.0...v2.18.0-dev.1) (2026-12-19)
+
+### New Features
+
+* **autosync:** restore PairIP's protected libmega ([39eff87](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/39eff87a549e8587c7c0af6cd8b1f657054016bc))
+* **autosync:** update to v8.0.12 ([e1570e8](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/e1570e8bea1d642aeeb218aa1935755bb886e281))
+* **backdrops:** update to v6.6.2 ([ec860f8](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/ec860f808153e87179bdb446838f26cd8e394d03))
+* **pairip:** restore virtualized methods from a bundled dex ([9860817](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/9860817c45ad7902662071f5a97733ca7e6ccf3d))
+* **simurelay:** update to v4.0.2 ([5300cf4](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/5300cf4b162b57b6cb007598a24e98acbe10320e))
+* **speedtest:** add hide main view cards patch ([75432e6](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/75432e6d8f4d2cbf57c0b78847b3a92aa77e60a8))
+* **star-walk2:** add support for v2.23.0 ([913fd43](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/913fd43b4c27613da449802b0a6c7d1b1c9205e2))
+* **stellarium:** download and update the extended catalog in-app ([a99e78a](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/a99e78a97ffc3efd5dfefa5a1a18d449e06e1832))
+* **stellarium:** support 1.17.0 ([d8420e8](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/d8420e8fb75d4803eaea62f6fe05c615b26ce78a))
+
+### Updated App Support
+
+* support new versions of some apps ([0bf1d38](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/0bf1d3876cadb27c845ebaa52d3cd73ee6c5db26))
+
 ## [2.17.0](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.16.5...v2.17.0) (2026-11-30)
 
 ### New Features
