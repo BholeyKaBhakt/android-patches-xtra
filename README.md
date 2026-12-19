@@ -11,7 +11,7 @@ Life's busy and new app requests will probably be rejected since I don't find en
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v2.18.0-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.18.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v2.18.0](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.18.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 <details>
 <summary>Supported apps</summary>
