@@ -34,11 +34,23 @@ private const val PACK_REQUEST_INFO = "AssetPackManager_requestInfo"
 private const val CMP_W0_1 = 0x7100041F // CMP W0, #1
 private const val SET_PURCHASES_JSON = "swe_license_set_purchases_json"
 
+private const val ATTEST_POLL = "_ZN13StelApiAttest4pollEv"
+
+// Exported by builds that have the site, so its absence there fails instead of skipping.
+private const val SWE_ENGINE_MARKER = "_ZNK9SweEngine$HAS_FEATURE_PLUS"
+private val ATTEST_MARKERS = listOf("_ZN13StelApiAttest16staticMetaObjectE", "stel_api_attest_status")
+
 /** `TBNZ Wt, #31, label`. */
 private fun isTbnzSignW(insn: Int) = insn and 0xFFF80000.toInt() == 0x37F80000
 
 /** `B label` (not `BL`). */
 private fun isB(insn: Int) = insn and 0xFC000000.toInt() == 0x14000000
+
+/** `CBZ Xt, label` (64-bit). */
+private fun isCbzX(insn: Int) = insn and 0xFF000000.toInt() == 0xB4000000.toInt()
+
+/** `MOV Wd, WZR`. */
+private fun isMovWZero(insn: Int) = insn and 0xFFFFFFE0.toInt() == 0x2A1F03E0
 
 /** `<class>::<method>() const` under whichever class name this build exports. */
 private fun Elf64.apiMethod(method: String): Elf64.Symbol =
@@ -91,7 +103,9 @@ private fun Elf64.tailJumps(fn: Elf64.Symbol): Set<Long> =
 
 /** license.c recompute (1.17.0+): NOP the debug-unlock CBZ so it takes the Plus path. */
 private fun Elf64.forcePlusRecompute(): BinaryPatch? {
-    val setEntitlement = symbol(SET_ENTITLEMENT) ?: return null
+    val setEntitlement = symbol(SET_ENTITLEMENT)
+        ?: if (symbol(SWE_ENGINE_MARKER) == null) return null
+        else throw PatchException("Stellarium: SweEngine build without $SET_ENTITLEMENT")
     val setPurchases = requireSymbol(SET_PURCHASES_JSON)
     val cbz = (tailJumps(setEntitlement) intersect tailJumps(setPurchases)).mapNotNull(::debugUnlockCbz)
         .singleOrNull() ?: throw PatchException("Stellarium: license recompute debug-unlock branch not found")
@@ -110,6 +124,24 @@ private fun Elf64.debugUnlockCbz(fn: Long): Long? {
         // Already patched.
         ?: head.zipWithNext().filter { (prev, pc) -> Arm64.isLdrbW(word(prev)) && word(pc) == Arm64.NOP }
             .singleOrNull()?.second?.takeIf(::plusPathFollows)
+}
+
+/** 1.17.0+: `StelApiAttest::poll` always takes its "not set up" branch, so the status reads None. */
+private fun Elf64.hideAttestWarning(): BinaryPatch? {
+    val fn = symbol(ATTEST_POLL)
+        ?: if (ATTEST_MARKERS.none { symbol(it) != null }) return null
+        else throw PatchException("Stellarium: StelApiAttest::poll is not exported")
+    val head = addresses(fn).take(16)
+    fun reportsNone(target: Long) = (0 until 3).any { isMovWZero(word(target + it * 4L)) }
+    val pc = head.firstOrNull { val insn = word(it); isCbzX(insn) && reportsNone(Arm64.cbTarget(it, insn)) }
+        // Already patched.
+        ?: head.firstOrNull { val insn = word(it); isB(insn) && reportsNone(Arm64.branchTarget(it, insn)!!) }
+        ?: throw PatchException("Stellarium: StelApiAttest::poll status branch not found")
+    val target = Arm64.branchTarget(pc, word(pc)) ?: Arm64.cbTarget(pc, word(pc))
+    return BinaryPatch(
+        "StelApiAttest::poll: report None", fileOffset(pc),
+        expected = intArrayOf(word(pc)), replacement = intArrayOf(Arm64.b(pc.toInt(), target.toInt())),
+    )
 }
 
 private fun Elf64.loadsString(pc: Long): String? {
@@ -167,6 +199,7 @@ internal fun stellariumPlusPatches(lib: ByteArray): List<BinaryPatch> {
         elf.forcePlusVariant(),
         elf.forcePlusRecompute(),
         elf.skipPlayPackRequest(),
+        elf.hideAttestWarning(),
     )
 }
 
