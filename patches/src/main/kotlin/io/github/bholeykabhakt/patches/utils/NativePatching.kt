@@ -153,6 +153,29 @@ fun patchNativeLibraryForVersion(path: String, appLabel: String, table: Map<Stri
 }
 
 /**
+ * Applies [table]'s entry for the build being patched, keyed by version code (one version name can
+ * ship as several builds), to the native library at [path].
+ */
+fun patchNativeLibraryForBuild(path: String, appLabel: String, table: Map<Int, List<BinaryPatch>>) {
+    val (name, code) = packageMetadata.versionName to packageMetadata.versionCode
+    val patches = table.forBuild(appLabel, name, code)
+    patchNativeLibrary(path, appLabel, "the $appLabel v$name ($code) offset table is stale") { patches }
+}
+
+/** The entry for [version], or a [PatchException] listing the supported versions and [howToAdd]. */
+fun <T> Map<String, T>.forVersion(appLabel: String, version: String, howToAdd: String): T =
+    this[version] ?: throw PatchException(
+        "$appLabel version $version is not supported. Supported: ${keys.joinToString()}. $howToAdd",
+    )
+
+/** The entry for [versionCode] (its low 32 bits), or a [PatchException] listing the known builds. */
+fun <T> Map<Int, T>.forBuild(appLabel: String, versionName: String, versionCode: String): T =
+    this[versionCode.toLongOrNull()?.toInt()] ?: throw PatchException(
+        "$appLabel v$versionName ($versionCode) is not a build this patch has offsets for " +
+                "(known: ${keys.joinToString()}). Add its offsets to the table.",
+    )
+
+/**
  * Rewrites the native library at [path] with the delta in [deltaResource] (see [applyBinaryDelta]). A missing
  * library is skipped, as when the APK carries another ABI; one the delta wasn't made for fails.
  */
@@ -208,12 +231,6 @@ private fun deltaHeader(delta: ByteArray, label: String): ByteBuffer {
 private fun sha256(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
 
 private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
-
-/** The entry for [version], or a [PatchException] listing the supported versions and [howToAdd]. */
-fun <T> Map<String, T>.forVersion(appLabel: String, version: String, howToAdd: String): T =
-    this[version] ?: throw PatchException(
-        "$appLabel version $version is not supported. Supported: ${keys.joinToString()}. $howToAdd",
-    )
 
 private fun Int.hex() = "0x" + toUInt().toString(16).uppercase()
 

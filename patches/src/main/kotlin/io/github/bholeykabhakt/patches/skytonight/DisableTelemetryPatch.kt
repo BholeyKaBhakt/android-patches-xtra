@@ -5,7 +5,7 @@ import io.github.bholeykabhakt.patches.all.disableanalytics.disableAnalyticsPatc
 import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_SKY_TONIGHT
 import io.github.bholeykabhakt.patches.shared.LIBIL2CPP_PATH
 import io.github.bholeykabhakt.patches.shared.telemetryHead
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * RET at the heads of `InitFirebaseAnalytics()` (Vito analytics dispatcher) and
@@ -15,11 +15,11 @@ import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
  */
 
 internal val SKY_TONIGHT_TELEMETRY_SITES = mapOf(
-    "2.6.0" to listOf(
+    20600139 to listOf( // 2.6.0
         telemetryHead("InitFirebaseAnalytics", 0x2CFD02C),
         telemetryHead("AdsInitializer.Initialize", 0x2D402D8),
     ),
-    "2.5.3" to listOf(
+    20503024 to listOf( // 2.5.3
         telemetryHead("InitFirebaseAnalytics", 0x2B812F8),
         telemetryHead("AdsInitializer.Initialize", 0x2BC14B8),
     ),
@@ -34,6 +34,6 @@ val disableTelemetryPatch = patch(
     dependsOn(disableAnalyticsPatch)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Sky Tonight", SKY_TONIGHT_TELEMETRY_SITES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Sky Tonight", SKY_TONIGHT_TELEMETRY_SITES)
     }
 }

@@ -104,4 +104,16 @@ class NativePatchingTest {
         val e = assertFailsWith<PatchException> { table.forVersion("App", "2.0", "Add offsets.") }
         assertEquals("App version 2.0 is not supported. Supported: 1.0, 1.1. Add offsets.", e.message)
     }
+
+    @Test
+    fun `forBuild picks the build by version code and lists the known ones`() {
+        val table = mapOf(100 to 1, 101 to 2)
+        assertEquals(2, table.forBuild("App", "1.1", "101"))
+        assertEquals(1, table.forBuild("App", "1.0", (100L + (1L shl 32)).toString()))
+        val e = assertFailsWith<PatchException> { table.forBuild("App", "1.1", "102") }
+        assertEquals(
+            "App v1.1 (102) is not a build this patch has offsets for (known: 100, 101). Add its offsets to the table.",
+            e.message,
+        )
+    }
 }
