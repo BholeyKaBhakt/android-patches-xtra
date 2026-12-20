@@ -11,7 +11,7 @@ Life's busy and new app requests will probably be rejected since I don't find en
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v2.18.0](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.18.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**37 patches** across **20 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v2.18.1-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/releases/tag/v2.18.1-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**36 patches** across **19 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 <details>
 <summary>Supported apps</summary>
@@ -33,7 +33,6 @@ Life's busy and new app requests will probably be rejected since I don't find en
 - [Star Walk 2](PATCHES.md#star-walk-2-comvitotechnologystarwalk2free) <kbd>2.23.0</kbd> <kbd>2.22.0</kbd>
 - [Stellarium](PATCHES.md#stellarium-comnoctuasoftwarestellarium_free) <kbd>1.17.0</kbd> <kbd>1.16.10</kbd> <kbd>1.16.9</kbd> <kbd>1.16.8</kbd>
 - [UFO VPN](PATCHES.md#ufo-vpn-comufovpnconnectvelnet) <kbd>2.5.8</kbd> <kbd>2.5.5</kbd>
-- [vpnify](PATCHES.md#vpnify-comvpnfreehotspotsecurevpnify) <kbd>2.2.9</kbd>
 - [Xodo](PATCHES.md#xodo-comxodopdfreader) <kbd>11.5.0</kbd> <kbd>11.3.2</kbd>
 - [Zangi](PATCHES.md#zangi-combeintzangi) <kbd>7.0.4</kbd> <kbd>7.0.0</kbd> <kbd>6.6.6</kbd>
 - [Universal](PATCHES.md#universal)

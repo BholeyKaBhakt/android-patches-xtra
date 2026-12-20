@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.18.0** (`main`) · **37 patches** across **20 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.18.1-dev.1** (`dev`) · **36 patches** across **19 apps** · back to [README](README.md)
 
 ---
 
@@ -178,16 +178,6 @@
 ## UFO VPN (com.ufovpn.connect.velnet)
 
 **Supported versions:** `2.5.8` `2.5.5`
-
-| Patch | Details |
-|---|---|
-| **Unlock Premium** |  |
-
----
-
-## vpnify (com.vpn.free.hotspot.secure.vpnify)
-
-**Supported versions:** `2.2.9`
 
 | Patch | Details |
 |---|---|

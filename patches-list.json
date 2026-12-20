@@ -1,5 +1,5 @@
 {
-  "version": "2.18.0",
+  "version": "2.18.1-dev.1",
   "patches": [
     {
       "name": "AdFree Account",
@@ -261,7 +261,12 @@
           "targets": [
             {
               "version": "3.0.1",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 70,
+                "ARMEABI_V7A": 70,
+                "X86_64": 70,
+                "X86": 70
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -289,14 +294,24 @@
           "targets": [
             {
               "version": "2.6.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 20600139,
+                "ARMEABI_V7A": 20600139,
+                "X86_64": 20600139,
+                "X86": 20600139
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
               "version": "2.5.3",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 20503024,
+                "ARMEABI_V7A": 20503024,
+                "X86_64": 20503024,
+                "X86": 20503024
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -324,14 +339,24 @@
           "targets": [
             {
               "version": "2.23.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 22300091,
+                "ARMEABI_V7A": 22300091,
+                "X86_64": 22300091,
+                "X86": 22300091
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
               "version": "2.22.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 22200133,
+                "ARMEABI_V7A": 22200133,
+                "X86_64": 22200133,
+                "X86": 22200133
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -752,7 +777,12 @@
           "targets": [
             {
               "version": "1.6.9",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 10609049,
+                "ARMEABI_V7A": 10609049,
+                "X86_64": 10609049,
+                "X86": 10609049
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1005,7 +1035,12 @@
           "targets": [
             {
               "version": "8.0.12",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 2612161,
+                "ARMEABI_V7A": 2612161,
+                "X86_64": 2612161,
+                "X86": 2612161
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1092,14 +1127,24 @@
           "targets": [
             {
               "version": "2.6.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 20600139,
+                "ARMEABI_V7A": 20600139,
+                "X86_64": 20600139,
+                "X86": 20600139
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
               "version": "2.5.3",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 20503024,
+                "ARMEABI_V7A": 20503024,
+                "X86_64": 20503024,
+                "X86": 20503024
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1125,7 +1170,12 @@
           "targets": [
             {
               "version": "1.6.9",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 10609049,
+                "ARMEABI_V7A": 10609049,
+                "X86_64": 10609049,
+                "X86": 10609049
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1151,14 +1201,24 @@
           "targets": [
             {
               "version": "2.23.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 22300091,
+                "ARMEABI_V7A": 22300091,
+                "X86_64": 22300091,
+                "X86": 22300091
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
             },
             {
               "version": "2.22.0",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 22200133,
+                "ARMEABI_V7A": 22200133,
+                "X86_64": 22200133,
+                "X86": 22200133
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1201,39 +1261,6 @@
             {
               "version": "2.5.5",
               "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock Premium",
-      "description": null,
-      "default": true,
-      "dependencies": [
-        "Disable Firebase(Google) Analytics"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.vpn.free.hotspot.secure.vpnify",
-          "name": "vpnify",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": null,
-          "signatures": null,
-          "targets": [
-            {
-              "version": "2.2.9",
-              "versionCodes": {
-                "ARM64_V8A": 2290052,
-                "ARMEABI_V7A": 2290052,
-                "X86_64": 2290052,
-                "X86": 2290052
-              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -1306,7 +1333,12 @@
           "targets": [
             {
               "version": "3.0.1",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 70,
+                "ARMEABI_V7A": 70,
+                "X86_64": 70,
+                "X86": 70
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
