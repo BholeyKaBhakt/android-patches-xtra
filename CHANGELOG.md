@@ -1,3 +1,11 @@
+## [2.18.1](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.18.0...v2.18.1) (2026-12-20)
+
+### Bug Fixes
+
+* pin native patches to app version codes ([e270d03](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/e270d039efe7978fa1c9788cb4ba056911cb19e8))
+* **star-walk2:** support the re-released v2.23.0 build ([4517e9c](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/4517e9c288238c089f452cba409c48b763e635c7))
+* **stellarium:** suppress a warning ([43892ce](https://github.com/BholeyKaBhakt/android-patches-xtra/commit/43892ce78a5d6a7654ba5f0b40a544a22a9d2f5b))
+
 ## [2.18.1-dev.1](https://github.com/BholeyKaBhakt/android-patches-xtra/compare/v2.18.0...v2.18.1-dev.1) (2026-12-20)
 
 ### Bug Fixes
