@@ -8,7 +8,7 @@ import io.github.bholeykabhakt.patches.shared.STP_X30_X19_PRE
 import io.github.bholeykabhakt.patches.shared.invalidLicense
 import io.github.bholeykabhakt.patches.utils.Arm64
 import io.github.bholeykabhakt.patches.utils.BinaryPatch
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * `libil2cpp.so` rewrites:
@@ -23,11 +23,11 @@ private fun premiumAccess(offset: Int) = BinaryPatch(
 )
 
 internal val SKY_TONIGHT_PREMIUM_PATCHES = mapOf(
-    "2.6.0" to listOf(
+    20600139 to listOf( // 2.6.0
         invalidLicense(0x4E57CA8),
         premiumAccess(0x505B90C),
     ),
-    "2.5.3" to listOf(
+    20503024 to listOf( // 2.5.3
         invalidLicense(0x4BC9BB8),
         premiumAccess(0x4DC01E4),
     ),
@@ -40,6 +40,6 @@ val unlockPremiumPatch = patch(
     compatibleWith(COMPATIBILITY_SKY_TONIGHT)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Sky Tonight", SKY_TONIGHT_PREMIUM_PATCHES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Sky Tonight", SKY_TONIGHT_PREMIUM_PATCHES)
     }
 }

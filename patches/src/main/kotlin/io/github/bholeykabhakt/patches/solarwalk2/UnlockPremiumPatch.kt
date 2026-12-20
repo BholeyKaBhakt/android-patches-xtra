@@ -7,7 +7,7 @@ import io.github.bholeykabhakt.patches.shared.STP_X30_X19_PRE
 import io.github.bholeykabhakt.patches.shared.invalidLicense
 import io.github.bholeykabhakt.patches.utils.Arm64
 import io.github.bholeykabhakt.patches.utils.BinaryPatch
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * `libil2cpp.so` rewrites:
@@ -35,7 +35,7 @@ private fun unlockedUnlimited(offset: Int) = BinaryPatch(
 )
 
 internal val SOLAR_WALK_2_PREMIUM_PATCHES = mapOf(
-    "1.6.9" to listOf(
+    10609049 to listOf( // 1.6.9
         invalidLicense(0x2E15E04),
         unlockedBase(0x19C1D9C),
         unlockedUnlimited(0x19C1D4C),
@@ -49,6 +49,6 @@ val unlockPremiumPatch = patch(
     compatibleWith(COMPATIBILITY_SOLAR_WALK_2)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Solar Walk 2", SOLAR_WALK_2_PREMIUM_PATCHES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Solar Walk 2", SOLAR_WALK_2_PREMIUM_PATCHES)
     }
 }

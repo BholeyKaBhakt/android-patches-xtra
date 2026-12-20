@@ -17,14 +17,14 @@ class StellariumSymbolSitesTest {
     private val lib = "lib/arm64-v8a/libstellarium-mobile-plus_arm64-v8a.so"
 
     /**
-     * QVariant(bool)@plt → (getHasFeaturePLUS, hasValidLicense, getAppVariant cbz[, license.c recompute cbz]),
-     * found by hand.
+     * QVariant(bool)@plt → (getHasFeaturePLUS, hasValidLicense, getAppVariant cbz[, license.c recompute cbz],
+     * data-pack request[, StelApiAttest::poll cbz]), found by hand.
      */
     private val known = mapOf(
-        0x8B5DE0 to listOf(0x73954C, 0x741D84, 0x741198), // 1.16.8
-        0x8B6BC0 to listOf(0x739938, 0x742164, 0x741578), // 1.16.9
-        0x8B69F0 to listOf(0x739748, 0x741F74, 0x741388), // 1.16.10
-        0x9F5190 to listOf(0x8156E0, 0x815698, 0x8148A0, 0x5FEB90), // 1.17.0 (StelAPI → SweEngine, license.c)
+        0x8B5DE0 to listOf(0x73954C, 0x741D84, 0x741198, 0x5EDF8C), // 1.16.8
+        0x8B6BC0 to listOf(0x739938, 0x742164, 0x741578, 0x5EE378), // 1.16.9
+        0x8B69F0 to listOf(0x739748, 0x741F74, 0x741388, 0x5EE188), // 1.16.10
+        0x9F5190 to listOf(0x8156E0, 0x815698, 0x8148A0, 0x5FEB90, 0x5FF438, 0x80AA14), // 1.17.0 (StelAPI → SweEngine, license.c, attestation)
     )
 
     private fun inputs(): List<File> =

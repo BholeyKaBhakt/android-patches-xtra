@@ -5,7 +5,7 @@ import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_COSMIC_WAT
 import io.github.bholeykabhakt.patches.shared.LIBIL2CPP_PATH
 import io.github.bholeykabhakt.patches.utils.Arm64
 import io.github.bholeykabhakt.patches.utils.BinaryPatch
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 import io.github.bholeykabhakt.patches.utils.retHead
 
 /**
@@ -14,7 +14,7 @@ import io.github.bholeykabhakt.patches.utils.retHead
  */
 
 internal val COSMIC_WATCH_TELEMETRY_SITES = mapOf(
-    "3.0.1" to listOf(
+    70 to listOf( // 3.0.1
         BinaryPatch(
             "AnalyticsService.CanTrack()", 0x164EB28,
             expected = intArrayOf(Arm64.PACIASP, Arm64.STR_X30_SP_M20),
@@ -31,6 +31,6 @@ val disableTelemetryPatch = patch(
     compatibleWith(COMPATIBILITY_COSMIC_WATCH)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Cosmic Watch", COSMIC_WATCH_TELEMETRY_SITES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Cosmic Watch", COSMIC_WATCH_TELEMETRY_SITES)
     }
 }

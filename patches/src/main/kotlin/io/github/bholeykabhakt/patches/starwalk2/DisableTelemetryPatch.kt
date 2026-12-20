@@ -5,7 +5,7 @@ import io.github.bholeykabhakt.patches.all.disableanalytics.disableAnalyticsPatc
 import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_STAR_WALK_2
 import io.github.bholeykabhakt.patches.shared.LIBIL2CPP_PATH
 import io.github.bholeykabhakt.patches.shared.telemetryHead
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * RET at the heads of `InitFirebaseAnalytics()` (Vito analytics dispatcher) and
@@ -15,11 +15,11 @@ import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
  */
 
 internal val STAR_WALK_2_TELEMETRY_SITES = mapOf(
-    "2.23.0" to listOf(
-        telemetryHead("InitFirebaseAnalytics", 0x2680368),
-        telemetryHead("AdsInitializer.Initialize", 0x26C3908),
+    22300091 to listOf( // 2.23.0
+        telemetryHead("InitFirebaseAnalytics", 0x26871F0),
+        telemetryHead("AdsInitializer.Initialize", 0x26CA584),
     ),
-    "2.22.0" to listOf(
+    22200133 to listOf( // 2.22.0
         telemetryHead("InitFirebaseAnalytics", 0x25544BC),
         telemetryHead("AdsInitializer.Initialize", 0x2597438),
     ),
@@ -34,6 +34,6 @@ val disableTelemetryPatch = patch(
     dependsOn(disableAnalyticsPatch)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Star Walk 2", STAR_WALK_2_TELEMETRY_SITES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Star Walk 2", STAR_WALK_2_TELEMETRY_SITES)
     }
 }

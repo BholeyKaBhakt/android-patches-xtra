@@ -9,7 +9,8 @@ import app.morphe.patcher.patch.Compatibility
  * Each [AppTarget] is the latest version verified against the patch fingerprints
  * — bumping a target version here is a promise that every patch keyed to this
  * package still applies cleanly on that version. Add new targets to the head of
- * the list (newest-first) per the [Compatibility] doc.
+ * the list (newest-first) per the [Compatibility] doc. Apps whose patches carry
+ * per-build offsets or deltas name each build's version code.
  */
 object Constants {
     val COMPATIBILITY_SPEEDTEST = Compatibility(
@@ -36,7 +37,7 @@ object Constants {
         name = "Autosync",
         packageName = "com.ttxapps.autosync",
         targets = listOf(
-            AppTarget(version = "8.0.12"),
+            AppTarget(version = "8.0.12", versionCode = 2612161),
         ),
     )
 
@@ -63,8 +64,8 @@ object Constants {
         name = "Sky Tonight",
         packageName = "com.vitotechnology.sky.tonight.map.star.walk",
         targets = listOf(
-            AppTarget(version = "2.6.0"),
-            AppTarget(version = "2.5.3"),
+            AppTarget(version = "2.6.0", versionCode = 20600139),
+            AppTarget(version = "2.5.3", versionCode = 20503024),
         ),
     )
 
@@ -72,8 +73,8 @@ object Constants {
         name = "Star Walk 2",
         packageName = "com.vitotechnology.StarWalk2Free",
         targets = listOf(
-            AppTarget(version = "2.23.0"),
-            AppTarget(version = "2.22.0"),
+            AppTarget(version = "2.23.0", versionCode = 22300091),
+            AppTarget(version = "2.22.0", versionCode = 22200133),
         ),
     )
 
@@ -81,7 +82,7 @@ object Constants {
         name = "Cosmic Watch",
         packageName = "com.cosmic_watch.cosmicwatch",
         targets = listOf(
-            AppTarget(version = "3.0.1"),
+            AppTarget(version = "3.0.1", versionCode = 70),
         ),
     )
 
@@ -89,7 +90,7 @@ object Constants {
         name = "Solar Walk 2",
         packageName = "com.vitotechnology.SolarWalk2Free",
         targets = listOf(
-            AppTarget(version = "1.6.9"),
+            AppTarget(version = "1.6.9", versionCode = 10609049),
         ),
     )
 
@@ -111,14 +112,6 @@ object Constants {
             AppTarget(version = "6.13.04"),
             AppTarget(version = "6.12.18"),
             AppTarget(version = "6.12.15"),
-        ),
-    )
-
-    val COMPATIBILITY_VPNIFY = Compatibility(
-        name = "vpnify",
-        packageName = "com.vpn.free.hotspot.secure.vpnify",
-        targets = listOf(
-            AppTarget(version = "2.2.9", versionCode = 2290052),
         ),
     )
 

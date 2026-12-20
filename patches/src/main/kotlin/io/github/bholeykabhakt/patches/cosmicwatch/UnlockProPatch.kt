@@ -5,7 +5,7 @@ import io.github.bholeykabhakt.patches.shared.Constants.COMPATIBILITY_COSMIC_WAT
 import io.github.bholeykabhakt.patches.shared.LIBIL2CPP_PATH
 import io.github.bholeykabhakt.patches.utils.Arm64
 import io.github.bholeykabhakt.patches.utils.BinaryPatch
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * `libil2cpp.so`: `AccessManager.EffectiveTier()` → `FeatureTier.Pro` (100). Every gate (`IsPro`,
@@ -22,7 +22,7 @@ private fun effectiveTierPro(offset: Int) = BinaryPatch(
 )
 
 internal val COSMIC_WATCH_PRO_PATCHES = mapOf(
-    "3.0.1" to listOf(
+    70 to listOf( // 3.0.1
         effectiveTierPro(0x162F568),
     ),
 )
@@ -34,6 +34,6 @@ val unlockProPatch = patch(
     compatibleWith(COMPATIBILITY_COSMIC_WATCH)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Cosmic Watch", COSMIC_WATCH_PRO_PATCHES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Cosmic Watch", COSMIC_WATCH_PRO_PATCHES)
     }
 }

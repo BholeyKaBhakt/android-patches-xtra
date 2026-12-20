@@ -8,7 +8,7 @@ import io.github.bholeykabhakt.patches.shared.STP_X20_X19_SP10
 import io.github.bholeykabhakt.patches.shared.invalidLicense
 import io.github.bholeykabhakt.patches.utils.Arm64
 import io.github.bholeykabhakt.patches.utils.BinaryPatch
-import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForVersion
+import io.github.bholeykabhakt.patches.utils.patchNativeLibraryForBuild
 
 /**
  * `libil2cpp.so` rewrites:
@@ -48,13 +48,13 @@ private fun itemBought(offset: Int) = BinaryPatch(
 )
 
 internal val STAR_WALK_2_PREMIUM_PATCHES = mapOf(
-    "2.23.0" to listOf(
-        invalidLicense(0x4216AD0),
-        hasFullAccess(0x431C4B8),
-        showInstallNotBuy(0x25CDDB0),
-        itemBought(0x25D6FE8),
+    22300091 to listOf( // 2.23.0
+        invalidLicense(0x42172D0),
+        hasFullAccess(0x431D004),
+        showInstallNotBuy(0x25CE220),
+        itemBought(0x25D7458),
     ),
-    "2.22.0" to listOf(
+    22200133 to listOf( // 2.22.0
         invalidLicense(0x4022704),
         hasFullAccess(0x4102EF0),
         showInstallNotBuy(0x24A9B30),
@@ -69,6 +69,6 @@ val unlockPremiumPatch = patch(
     compatibleWith(COMPATIBILITY_STAR_WALK_2)
 
     execute {
-        patchNativeLibraryForVersion(LIBIL2CPP_PATH, "Star Walk 2", STAR_WALK_2_PREMIUM_PATCHES)
+        patchNativeLibraryForBuild(LIBIL2CPP_PATH, "Star Walk 2", STAR_WALK_2_PREMIUM_PATCHES)
     }
 }
