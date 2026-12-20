@@ -73,7 +73,7 @@ object Constants {
         name = "Star Walk 2",
         packageName = "com.vitotechnology.StarWalk2Free",
         targets = listOf(
-            AppTarget(version = "2.23.0", versionCode = 22300085),
+            AppTarget(version = "2.23.0", versionCode = 22300091),
             AppTarget(version = "2.22.0", versionCode = 22200133),
         ),
     )
